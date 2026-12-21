@@ -133,7 +133,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "みかんの皮を着たひよこ。\nちょうちょひよこの、冬のすがた。",
-"img": null
+"img": "fuyu_mikanhiyoko"
 },
 {
 "name": "さくらのようせい",
