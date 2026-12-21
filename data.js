@@ -142,7 +142,7 @@ const CARDS = [
 "acorn": "金",
 "power": 7,
 "text": "つぼみを一つずつ起こしてまわる。\nその年の春は、この子から始まる。",
-"img": null
+"img": "yousei_sakura"
 },
 {
 "name": "ほしまつりのようせい",
@@ -151,7 +151,7 @@ const CARDS = [
 "acorn": "金",
 "power": 7,
 "text": "七夕の夜、ねがいごとを星にとどける。\n短冊の字が読めるのは、この子だけ。",
-"img": null
+"img": "yousei_hoshimatsuri"
 },
 {
 "name": "おちばのようせい",
@@ -160,7 +160,7 @@ const CARDS = [
 "acorn": "金",
 "power": 7,
 "text": "落ち葉でドレスを編むようせい。\nようせいの中で、いちばんおしゃれ。",
-"img": null
+"img": "yousei_ochiba"
 },
 {
 "name": "おはぎのようせい",
@@ -187,7 +187,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "お弁当がつまったバスケット。\nなかま2人のハート＋1。",
-"img": null,
+"img": "dougu_picnic",
 "effect": [
 "plus",
 2,
@@ -201,7 +201,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "芽にお水をあげる、小さなじょうろ。\nはるのなかまを1枚さがせる。",
-"img": null,
+"img": "dougu_jouro",
 "effect": [
 "search_nakama",
 "はる"
