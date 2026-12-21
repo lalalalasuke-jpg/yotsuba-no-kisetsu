@@ -545,6 +545,51 @@ const CARDS = [
 "img": "fuyu_hiiragikotori"
 },
 {
+"name": "まっちゃたぬき",
+"season": "はる",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "お茶をたてるのが得意なたぬき。\n泡がきれいだと、しっぽがゆれる。",
+"img": "haru_matchatanuki"
+},
+{
+"name": "わらびもちのようせい",
+"season": "なつ",
+"kind": "ようせい",
+"acorn": "金",
+"power": 7,
+"text": "ぷるぷるのわらびもちに乗ってあらわれる。\nきなこをかけると、ちょっとくしゃみ。",
+"img": "yousei_warabimochi"
+},
+{
+"name": "さくらもち",
+"season": "はる",
+"kind": "どうぐ",
+"acorn": "1",
+"power": 0,
+"text": "葉っぱでくるんだ、春のおもち。\nはるのなかま1人のハート＋2。",
+"img": "dougu_sakuramochi",
+"effect": [
+"season_one",
+"はる",
+2
+]
+},
+{
+"name": "春の野点",
+"season": "はる",
+"kind": "できごと",
+"acorn": "1",
+"power": 0,
+"text": "桜の下で、外でひらくお茶会。\nどうぐを1枚さがせる。",
+"img": "dekigoto_nodate",
+"effect": [
+"search_kind",
+"どうぐ"
+]
+},
+{
 "name": "さくらうさぎ",
 "season": "はる",
 "kind": "なかま",
