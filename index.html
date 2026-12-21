@@ -61,6 +61,56 @@ table.sum td{padding:3px 8px;border-bottom:1px dotted #0002;text-align:left}
 table.sum td:last-child{text-align:right}
 .ys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .ys .card{width:100%}
+
+/* ===== パック開封 ===== */
+#packstage{position:relative;min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pack{position:relative;width:min(230px,58vw);aspect-ratio:1280/1823;cursor:pointer;filter:drop-shadow(0 6px 10px #0003);animation:bob 2.4s ease-in-out infinite}
+.pack .body,.pack .top{position:absolute;left:0;right:0;border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,#26305a 0%,#3b3f78 45%,transparent 46%),linear-gradient(90deg,var(--haru) 0 25%,var(--natsu) 25% 50%,var(--aki) 50% 75%,var(--fuyu) 75%);}
+.pack .top{background:linear-gradient(90deg,var(--haru) 0 25%,var(--natsu) 25% 50%,var(--aki) 50% 75%,var(--fuyu) 75%);top:0;height:12%;border-bottom:2px dashed #fff9;transition:transform .6s cubic-bezier(.3,.6,.4,1),opacity .6s;
+  -webkit-mask:radial-gradient(circle at 6px 0,transparent 4px,#000 4.5px) 0 0/12px 100% repeat-x;mask:radial-gradient(circle at 6px 0,transparent 4px,#000 4.5px) 0 0/12px 100% repeat-x}
+.pack .body{top:12%;bottom:0;background-position:0 -12%;background-size:100% 114%;
+  -webkit-mask:radial-gradient(circle at 6px 100%,transparent 4px,#000 4.5px) 0 0/12px 100% repeat-x;mask:radial-gradient(circle at 6px 100%,transparent 4px,#000 4.5px) 0 0/12px 100% repeat-x;transition:transform .7s ease-in,opacity .7s}
+.pack .stars{position:absolute;inset:12% 0 auto 0;height:34%;background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 45% 60%,#fff8,transparent),radial-gradient(1.5px 1.5px at 85% 55%,#fff,transparent),radial-gradient(1px 1px at 30% 80%,#fff,transparent),radial-gradient(2px 2px at 60% 40%,#ffe9a8,transparent);pointer-events:none}
+.pack .lbl{position:absolute;left:0;right:0;top:20%;text-align:center;color:#fff;pointer-events:none}
+.pack .lbl .t{font-weight:bold;font-size:clamp(16px,5vw,22px);letter-spacing:.12em;text-shadow:0 1px 3px #0006}
+.pack .lbl .s{font-size:clamp(10px,3vw,13px);opacity:.95;margin-top:4px}
+.pack .clover{position:absolute;left:0;right:0;top:58%;text-align:center;font-size:clamp(40px,14vw,64px);pointer-events:none}
+.pack .foot{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:11px;font-weight:bold;color:#5a4636;pointer-events:none}
+.pack .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fff7 50%,transparent 65%);background-size:250% 100%;animation:shine 2.8s linear infinite;pointer-events:none;border-radius:6px}
+.pack.open{animation:none}
+.pack.open .top{transform:translate(40%,-160%) rotate(18deg);opacity:0}
+.pack.open .body{transform:translateY(120%);opacity:0}
+.pack.open .shine{display:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+#pulls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;margin-top:10px}
+@media (max-width:440px){#pulls{grid-template-columns:repeat(3,1fr)}}
+.flip{perspective:800px;aspect-ratio:1280/1823;cursor:pointer;opacity:0;transform:translateY(30px) scale(.8);transition:opacity .35s,transform .35s}
+.flip.in{opacity:1;transform:none}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.up .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden}
+.flip .face .card{width:100%;height:100%}
+.flip .back img{width:100%;height:100%;object-fit:cover;display:block}
+.flip .front{transform:rotateY(180deg)}
+.flip.kira.up .front{box-shadow:0 0 0 3px #fff,0 0 16px 4px #ffb3d1,0 0 26px 8px #b5e6ff}
+.flip.gold.up .front{box-shadow:0 0 0 3px #fff3c4,0 0 18px 6px #f2c94c,0 0 30px 10px #ffe38a}
+.flip.kira.up .front::after,.flip.gold.up .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff9 50%,transparent 70%);background-size:250% 100%;animation:shine 1.6s linear 2;pointer-events:none}
+.flip.hint .back{box-shadow:0 0 10px 3px #ffe38a}
+.newtag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#e2557a;color:#fff;font-size:10px;font-weight:bold;border-radius:999px;padding:1px 7px;z-index:2;display:none}
+.flip.up .newtag{display:block}
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.sparks i{position:absolute;font-style:normal;font-size:16px;animation:spark 1s ease-out forwards}
+@keyframes spark{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+/* ===== ずかん ===== */
+.zk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zk .cell{position:relative}
+.zk .cell .cnt{position:absolute;right:3px;bottom:3px;background:#fff;border-radius:999px;font-size:11px;font-weight:bold;padding:0 6px;box-shadow:0 1px 2px #0003}
+.zk .unk{aspect-ratio:1280/1823;border-radius:8px;background:#e9dfcf;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#9a8a76;gap:4px}
+.zk .unk b{font-size:24px;opacity:.6}
+.meter{height:10px;border-radius:999px;background:#eadfcd;overflow:hidden;margin:6px 0}
+.meter div{height:100%;background:linear-gradient(90deg,var(--haru),var(--natsu),var(--aki),var(--fuyu))}
 </style>
 </head>
 <body>
@@ -274,6 +324,9 @@ function renderTitle(){
      <button class="main" id="normal">ふつう（5つのうち4つ）</button>
      <button id="hard">むずかしめ</button></div>
      <p class="small">むずかしめ：さいしょのはるは「じゅんび」でおねがいなし。4つ全部かなえてクリア。</p></div>
+   <div class="panel"><b>🎁 パックとずかん</b>
+     <p class="small">${PACK1.name}（5まい入り）をひらいて、カードを集めよう。ずかん ${zCount(loadZ())}/${P1.length}</p>
+     <div class="row"><button class="main" id="gopack">パックをひらく</button><button id="gozk">ずかん</button></div></div>
    <div class="panel small">山札：ようせい以外のカード ${CARDS.filter(c=>c.kind!=="ようせい").length}枚＋ようせい2人。
      絵のあるカード ${CARDS.filter(c=>c.img).length}枚（ほかは仮のカード）</div>`;
   app.querySelectorAll(".ys .card").forEach(el=>el.onclick=()=>{
@@ -281,6 +334,8 @@ function renderTitle(){
     if(s.includes(n)) UI.yousei = s.filter(x=>x!==n); else if(s.length<2) UI.yousei = [...s,n]; else UI.yousei = [s[1],n];
     renderTitle();
   });
+  document.getElementById("gopack").onclick=renderPack;
+  document.getElementById("gozk").onclick=renderZukan;
   document.getElementById("normal").onclick=()=>newGame(false, UI.yousei);
   document.getElementById("hard").onclick=()=>newGame(true, UI.yousei);
 }
@@ -353,7 +408,7 @@ function pickFrom(from, n, msg, cb, mustChoose, listMode){
   render();
 }
 function showCard(c){
-  const inHand = G.hand.includes(c);
+  const inHand = !!G && G.hand.includes(c);
   let btn = "";
   if(inHand && isMate(c)) btn = `<button class="main" id="act" ${canPlayMate()?"":"disabled"}>庭に出す</button>`;
   else if(inHand) btn = `<button class="main" id="act" ${canUseTool()?"":"disabled"}>使う</button>`;
@@ -379,6 +434,121 @@ function showModal(html){ document.getElementById("mbox").innerHTML = html; docu
 function closeModal(){ document.getElementById("modal").classList.remove("on"); }
 let toastT;
 function toast(t){ const h=document.getElementById("hint"); if(h){ h.textContent="⚠ "+t; clearTimeout(toastT); toastT=setTimeout(()=>{ if(G&&!UI.pick) h.textContent=hintText(); },2200);} }
+
+// ================= パックとずかん =================
+const PACK1 = {name:"第1弾 ほしまつりの夜",
+  cards:["なのはなちょうちょ","はなかんむりアルパカ","ラムネあひる","ふうりんすずめ","しゃぼんだまらっこ","ほしぞらくじら",
+         "まつぼっくりやまね","おちばみのむし","ぶどうがりコアラ","ひいらぎことり","もちつきかわうそ","オーロラトナカイ",
+         "ゆきのようせい","おはぎのようせい","ぼたもちのようせい","ほしまつりのようせい"]};
+const P1 = PACK1.cards.map(n=>BY[n]).filter(Boolean);
+const tier = c => c.kind==="ようせい" ? "y" : String(c.acorn);   // "1" ふつう "2" ちょっといい "3" キラ "y" ようせい
+const pickTier = t => { const a = P1.filter(c=>tier(c)===t); return a[rnd(a.length)]; };
+function rollPack(){
+  // 5枚: どんぐり1 ×3、どんぐり2 ×1、あたり枠 ×1（ようせい 15% / キラ 45% / どんぐり2 40%）
+  const out = [pickTier("1"), pickTier("1"), pickTier("1"), pickTier("2")];
+  const r = Math.random();
+  out.push(pickTier(r<0.15 ? "y" : r<0.60 ? "3" : "2"));
+  return out;
+}
+const ZKEY = "yotsuba.zukan.v1";
+let ZMEM = null;   // localStorage が使えないとき用
+function loadZ(){
+  try{ const v = JSON.parse(localStorage.getItem(ZKEY)); if(v && v.got) return v; }catch(e){}
+  return ZMEM || {got:{}, packs:0};
+}
+function saveZ(z){ ZMEM = z; try{ localStorage.setItem(ZKEY, JSON.stringify(z)); }catch(e){} }
+const zCount = z => P1.filter(c=>z.got[c.name]).length;
+
+function renderPack(){
+  G = null; UI.screen = "pack";
+  document.getElementById("bar").style.display="none";
+  const z = loadZ();
+  const app = document.getElementById("app");
+  app.innerHTML = `<h1>🎁 パックをひらく</h1>
+   <div class="small" id="pinfo" style="text-align:center">${PACK1.name}　・　ひらいたパック ${z.packs}　・　ずかん ${zCount(z)}/${P1.length}</div>
+   <div id="packstage">
+     <div class="pack" id="pack"><div class="top"></div><div class="body"></div><div class="stars"></div>
+       <div class="lbl"><div class="t">よつばの季節</div><div class="s">第1弾　ほしまつりの夜</div></div>
+       <div class="clover">🍀</div><div class="foot">5まい入り</div><div class="shine"></div></div>
+     <div class="small" id="ptip" style="margin-top:14px">タップしてあけてね</div>
+   </div>
+   <div class="row" id="prow" style="justify-content:center"><button id="pback">もどる</button><button id="pzk">ずかん</button></div>`;
+  document.getElementById("pback").onclick = renderTitle;
+  document.getElementById("pzk").onclick = renderZukan;
+  const pk = document.getElementById("pack");
+  pk.onclick = ()=>{ if(pk.classList.contains("open")) return; pk.classList.add("open"); setTimeout(()=>openPack(), 650); };
+}
+function openPack(){
+  const z = loadZ();
+  const pulls = rollPack();
+  const isNew = pulls.map(()=>false);
+  pulls.forEach((c,i)=>{ if(!z.got[c.name] && !pulls.slice(0,i).some(d=>d.name===c.name)) isNew[i]=true; });
+  pulls.forEach(c=>{ z.got[c.name] = (z.got[c.name]||0)+1; });
+  z.packs++; saveZ(z);
+  document.getElementById("prow").remove();
+  document.getElementById("pinfo").textContent = `${PACK1.name}　・　ひらいたパック ${z.packs}　・　ずかん ${zCount(z)}/${P1.length}`;
+  const st = document.getElementById("packstage");
+  st.innerHTML = `<div id="pulls">${pulls.map((c,i)=>{
+      const t = tier(c), fx = t==="y" ? "gold" : t==="3" ? "kira" : "";
+      return `<div class="flip ${fx} ${fx&&i===4?"hint":""}" data-i="${i}"><div class="newtag">NEW!</div><div class="inner">
+        <div class="face back"><img src="img/ura.jpg" alt="うら"></div>
+        <div class="face front">${cardHTML({...c,id:""})}</div></div><div class="sparks"></div></div>`;}).join("")}</div>
+     <div class="small" id="ptip" style="margin-top:10px">1まいずつタップしてめくろう</div>
+     <div class="row" id="pafter" style="justify-content:center;margin-top:10px"><button id="pall">ぜんぶめくる</button></div>`;
+  const els = [...st.querySelectorAll(".flip")];
+  els.forEach((el,i)=>{
+    setTimeout(()=>el.classList.add("in"), 80 + i*110);
+    if(isNew[i]) el.querySelector(".newtag").style.visibility = "visible"; else el.querySelector(".newtag").remove();
+    el.onclick = ()=>{
+      if(el.classList.contains("up")) { showCard(pulls[i]); return; }
+      flip(el);
+    };
+  });
+  function flip(el){
+    el.classList.add("up"); el.classList.remove("hint");
+    if(el.classList.contains("kira") || el.classList.contains("gold")) burst(el, el.classList.contains("gold") ? "✨" : "⭐");
+    if(els.every(e=>e.classList.contains("up"))) done();
+  }
+  document.getElementById("pall").onclick = ()=>{ els.filter(e=>!e.classList.contains("up")).forEach((e,k)=>setTimeout(()=>flip(e), k*180)); };
+  function done(){
+    const nNew = isNew.filter(Boolean).length;
+    document.getElementById("ptip").textContent = nNew ? `はじめてのカードが ${nNew}まい！ ずかんに入ったよ` : "ずかんに記録したよ（タップで大きく見られるよ）";
+    document.getElementById("pafter").innerHTML = `<button id="pback2">もどる</button><button id="pzk2">ずかん</button><button class="main" id="pmore">もう1パック</button>`;
+    document.getElementById("pback2").onclick = renderTitle;
+    document.getElementById("pzk2").onclick = renderZukan;
+    document.getElementById("pmore").onclick = renderPack;
+  }
+}
+function burst(el, ch){
+  const sp = el.querySelector(".sparks");
+  for(let k=0;k<10;k++){
+    const i = document.createElement("i"); i.textContent = ch;
+    const a = Math.random()*Math.PI*2, d = 40 + Math.random()*40;
+    i.style.left = "45%"; i.style.top = "45%";
+    i.style.setProperty("--dx", `${Math.cos(a)*d}px`); i.style.setProperty("--dy", `${Math.sin(a)*d}px`);
+    i.style.animationDelay = `${0.25 + Math.random()*0.2}s`;
+    sp.appendChild(i);
+  }
+}
+function renderZukan(){
+  G = null; UI.screen = "zukan";
+  document.getElementById("bar").style.display="none";
+  const z = loadZ(), n = zCount(z);
+  const app = document.getElementById("app");
+  app.innerHTML = `<h1>📖 ずかん</h1>
+   <div class="panel"><b>${PACK1.name}</b>　<span class="small">${n} / ${P1.length}</span>
+     <div class="meter"><div style="width:${Math.round(n/P1.length*100)}%"></div></div>
+     <div class="small">ひらいたパック ${z.packs}　${n===P1.length?"🎉 コンプリート！":""}</div></div>
+   <div class="zk">${P1.map(c=>{
+      const k = z.got[c.name];
+      if(!k) return `<div class="cell"><div class="unk"><b>？</b>${tier(c)==="y"?"ようせい":tier(c)==="3"?"キラ":MARK[c.season]+c.season}</div></div>`;
+      return `<div class="cell" data-name="${c.name}">${cardHTML({...c,id:""})}<div class="cnt">×${k}</div></div>`;}).join("")}</div>
+   <p class="small">記録はこのブラウザの中に保存されるよ（スマホとPCは別々）。</p>
+   <div class="row" style="justify-content:center;margin-top:8px"><button id="zback">もどる</button><button class="main" id="zpack">パックをひらく</button></div>`;
+  app.querySelectorAll(".zk .cell[data-name]").forEach(el=>el.onclick=()=>showCard(BY[el.dataset.name]));
+  document.getElementById("zback").onclick = renderTitle;
+  document.getElementById("zpack").onclick = renderPack;
+}
 
 renderTitle();
 </script>
