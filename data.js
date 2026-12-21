@@ -61,7 +61,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "殻からあさがおが咲くかたつむり。\n朝だけは、とても早起き。",
-"img": null
+"img": "natsu_asagaokatatsumuri"
 },
 {
 "name": "くりいがねずみ",
@@ -70,7 +70,7 @@ const CARDS = [
 "acorn": "1",
 "power": 2,
 "text": "くりのイガを帽子にしたねずみ。\nなでると、ちょっとチクチク。",
-"img": null
+"img": "aki_kuriiganezumi"
 },
 {
 "name": "きのこたぬき",
@@ -79,7 +79,7 @@ const CARDS = [
 "acorn": "2",
 "power": 4,
 "text": "きのこにばけたつもりのたぬき。\nしっぽがいつも出ている。",
-"img": null
+"img": "aki_kinokotanuki"
 },
 {
 "name": "つきみうさぎ",
@@ -88,7 +88,7 @@ const CARDS = [
 "acorn": "2",
 "power": 3,
 "text": "お月見だんごが大好きなうさぎ。\nさくらうさぎの、いとこ。",
-"img": null
+"img": "aki_tsukimiusagi"
 },
 {
 "name": "もみじきつね",
@@ -97,7 +97,7 @@ const CARDS = [
 "acorn": "3",
 "power": 3,
 "text": "しっぽの先がもみじ色にそまるきつね。\n秋が深まるほど、色がこくなる。",
-"img": null
+"img": "aki_momijikitsune"
 },
 {
 "name": "こたつねこ",
@@ -106,7 +106,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "こたつから出てこないねこ。\nふゆのなかまで、いちばんのんびり。",
-"img": null
+"img": "fuyu_kotatsuneko"
 },
 {
 "name": "ゆきだるまあざらし",
@@ -115,7 +115,7 @@ const CARDS = [
 "acorn": "2",
 "power": 3,
 "text": "雪だるまと見分けがつかないあざらし。\n春が近づくと、ちょっとあせる。",
-"img": null
+"img": "fuyu_yukidarumaazarashi"
 },
 {
 "name": "てぶくろハムスター",
