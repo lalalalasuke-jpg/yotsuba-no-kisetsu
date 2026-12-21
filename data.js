@@ -124,7 +124,7 @@ const CARDS = [
 "acorn": "1",
 "power": 2,
 "text": "なくした手ぶくろをさがすハムスター。\nもう片方は、たいてい寝床にある。",
-"img": null
+"img": "fuyu_tebukurohamusutaa"
 },
 {
 "name": "みかんひよこ",
