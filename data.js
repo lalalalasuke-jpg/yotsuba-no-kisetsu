@@ -214,7 +214,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "夏の日ざしからなかまを守る日がさ。\n1枚引く。なつなら2枚引く。",
-"img": null,
+"img": "dougu_higasa",
 "effect": [
 "draw_sun"
 ]
@@ -226,7 +226,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "金魚の絵のうちわ。\nなつのなかま全員のハート＋1。",
-"img": null,
+"img": "dougu_uchiwa",
 "effect": [
 "season_all",
 "なつ"
@@ -239,7 +239,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "ほたるが1ぴき入った虫かご。\nできごとカードを1枚さがせる。",
-"img": null,
+"img": "dougu_mushikago",
 "effect": [
 "search_kind",
 "できごと"
@@ -252,7 +252,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "ふかふかのひざかけ。\nなかま1人のハート＋1。",
-"img": null,
+"img": "dougu_hizakake",
 "effect": [
 "plus",
 1,
@@ -266,7 +266,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "読みかけの本にはさんだ、しおり。\n捨て札から1枚、手札にもどす。",
-"img": null,
+"img": "dougu_momijishiori",
 "effect": [
 "recall"
 ]
@@ -278,7 +278,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "手あみのあったかいマフラー。\nふゆのなかま1人のハート＋2。",
-"img": null,
+"img": "dougu_mafuraa",
 "effect": [
 "season_one",
 "ふゆ",
@@ -292,7 +292,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "おふとんの中の湯たんぽ。\nなかま1人のハート＋1。ふゆなら＋2。",
-"img": null,
+"img": "dougu_yutanpo",
 "effect": [
 "plus_winter"
 ]
@@ -304,7 +304,7 @@ const CARDS = [
 "acorn": "2",
 "power": 0,
 "text": "マシュマロ入りのホットココア。\nなかま全員のハート＋1。",
-"img": null,
+"img": "dougu_kokoa",
 "effect": [
 "all"
 ]
@@ -316,7 +316,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "とつぜんふく、春いちばんの風。\nおねがいを1枚入れかえて、1枚引く。",
-"img": null,
+"img": "dekigoto_haruichiban",
 "effect": [
 "wish_swap"
 ]
@@ -328,7 +328,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "ちょうちんがゆれる、夏の夜。\nなつのなかま全員のハート＋1。",
-"img": null,
+"img": "dekigoto_natsumatsuri",
 "effect": [
 "season_all",
 "なつ"
@@ -341,7 +341,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "急な雨のあとに、にじがかかる。\nカードを1枚引く。",
-"img": null,
+"img": "dekigoto_yuudachi",
 "effect": [
 "draw",
 1
@@ -354,7 +354,7 @@ const CARDS = [
 "acorn": "2",
 "power": 0,
 "text": "夜空に、大きな花がひらく。\nなかま全員のハート＋1。",
-"img": null,
+"img": "dekigoto_hanabi",
 "effect": [
 "all"
 ]
@@ -366,7 +366,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "まんまるの月を、みんなで見上げる夜。\nあきのなかま全員のハート＋1。",
-"img": null,
+"img": "dekigoto_otsukimi",
 "effect": [
 "season_all",
 "あき"
@@ -379,7 +379,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "落ち葉をあつめて、たき火をかこむ。\n「やきいも」を1枚さがせる。",
-"img": null,
+"img": "dekigoto_takibi",
 "effect": [
 "search_name",
 "ほかほかやきいも"
@@ -392,7 +392,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "みのりの秋を、みんなでおいわい。\nなかまをもう1人、庭に出せる。",
-"img": null,
+"img": "dekigoto_shuukakusai",
 "effect": [
 "extra_play"
 ]
@@ -404,7 +404,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "今年はじめての雪がふる朝。\nふゆのなかま全員のハート＋1。",
-"img": null,
+"img": "dekigoto_hatsuyuki",
 "effect": [
 "season_all",
 "ふゆ"
