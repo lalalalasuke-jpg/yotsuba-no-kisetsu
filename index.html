@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>よつばの季節 — ひとりで季節めぐり</title>
+<meta name="claude:search" content="四季のなかまを庭に集める、ほのぼのとしたひとり用カードゲーム。季節ごとに3回の番でなかまやどうぐのカードを出し、おねがいをかなえてよつばの葉を4枚そろえるとクリア。水彩風のカード絵と、季節の色の画面。">
 <style>
 :root{
   --haru:#f4b8c6; --natsu:#f3d27a; --aki:#eda772; --fuyu:#9fcbe8; --yousei:#e2c25e; --dougu:#b08560; --dekigoto:#86c9b0;
@@ -11,7 +12,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;-webkit-tap-highlight-color:transparent}
-#app{max-width:540px;margin:0 auto;padding:10px 10px 90px}
+#app{max-width:540px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 10px 100px}
 h1{font-size:20px;margin:6px 0 10px;text-align:center;letter-spacing:.1em}
 button{font:inherit;color:inherit;border:none;border-radius:999px;padding:9px 16px;background:#fff;box-shadow:0 1px 3px #0002;cursor:pointer}
 button.main{background:#7fb77e;color:#fff;font-weight:bold}
@@ -45,7 +46,7 @@ button:disabled{opacity:.4;cursor:default}
 #hand .card{flex:0 0 78px}
 #wish .nm{font-weight:bold;font-size:16px}
 #wish.ok{background:#eaf6e3}
-#bar{position:fixed;left:0;right:0;bottom:0;background:#fffdf7ee;border-top:1px solid #0001;padding:10px;display:flex;justify-content:center;gap:10px;backdrop-filter:blur(4px)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fffdf7ee;border-top:1px solid #0001;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;backdrop-filter:blur(4px)}
 #hint{font-size:13px;text-align:center;min-height:1.4em;margin:4px 0}
 #log{font-size:12px;max-height:120px;overflow:auto;line-height:1.6}
 /* まどべ（モーダル） */
