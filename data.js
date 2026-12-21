@@ -417,7 +417,7 @@ const CARDS = [
 "acorn": "1",
 "power": 0,
 "text": "まっしろな公園で、雪合戦。\nみんな1枚ずつ引く。",
-"img": null,
+"img": "dekigoto_yukigassen",
 "effect": [
 "draw",
 1
@@ -430,7 +430,7 @@ const CARDS = [
 "acorn": "2",
 "power": 0,
 "text": "空いっぱいの星を、ねころんで見る。\nようせいを1枚さがせる。",
-"img": null,
+"img": "dekigoto_hoshinoyoru",
 "effect": [
 "search_kind",
 "ようせい"
