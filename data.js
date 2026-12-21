@@ -443,7 +443,7 @@ const CARDS = [
 "acorn": "3",
 "power": 2,
 "text": "夜空を泳ぐ、小さなくじら。\nしっぽで星をはじいて遊ぶ。",
-"img": null
+"img": "natsu_hoshizorakujira"
 },
 {
 "name": "しゃぼんだまらっこ",
@@ -452,7 +452,7 @@ const CARDS = [
 "acorn": "2",
 "power": 3,
 "text": "しゃぼん玉をふくらませるらっこ。\nいちばん大きいのは、自分より大きい。",
-"img": null
+"img": "natsu_shabondamarakko"
 },
 {
 "name": "ラムネあひる",
@@ -461,7 +461,7 @@ const CARDS = [
 "acorn": "1",
 "power": 2,
 "text": "ラムネのビー玉を集めるあひるの子。\nお日さまにすかして、うっとり。",
-"img": null
+"img": "natsu_ramuneahiru"
 },
 {
 "name": "ふうりんすずめ",
@@ -470,7 +470,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "風鈴の音に合わせて鳴くすずめ。\n風がないと、ちょっとさびしそう。",
-"img": null
+"img": "natsu_fuurinsuzume"
 },
 {
 "name": "はなかんむりアルパカ",
@@ -479,7 +479,7 @@ const CARDS = [
 "acorn": "3",
 "power": 3,
 "text": "花かんむりを編むのが得意なアルパカ。\n会ったひとには、ひとつずつくれる。",
-"img": null
+"img": "haru_hanakanmuriarupaka"
 },
 {
 "name": "なのはなちょうちょ",
@@ -488,7 +488,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "菜の花畑でいちばん小さなちょうちょ。\n花とまちがえられて、よくつつかれる。",
-"img": null
+"img": "haru_nanohanachouchou"
 },
 {
 "name": "ぶどうがりコアラ",
@@ -497,7 +497,7 @@ const CARDS = [
 "acorn": "2",
 "power": 3,
 "text": "ぶどう棚にぶらさがるコアラ。\nひとつぶずつ、ていねいに味見する。",
-"img": null
+"img": "aki_budougarikoara"
 },
 {
 "name": "まつぼっくりやまね",
@@ -506,7 +506,7 @@ const CARDS = [
 "acorn": "1",
 "power": 2,
 "text": "まつぼっくりをまくらにするやまね。\nどこでも、すぐにねむってしまう。",
-"img": null
+"img": "aki_matsubokkuriyamane"
 },
 {
 "name": "おちばみのむし",
@@ -515,7 +515,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "落ち葉のコートを着たみのむし。\n毎日ちがう色に、着がえている。",
-"img": null
+"img": "aki_ochibaminomushi"
 },
 {
 "name": "オーロラトナカイ",
@@ -524,7 +524,7 @@ const CARDS = [
 "acorn": "3",
 "power": 3,
 "text": "角にオーロラがかかるトナカイ。\n雪の夜だけ、しずかに光る。",
-"img": null
+"img": "fuyu_oorooratonakai"
 },
 {
 "name": "もちつきかわうそ",
@@ -533,7 +533,7 @@ const CARDS = [
 "acorn": "2",
 "power": 3,
 "text": "おもちつきが上手なかわうそ。\nいつも、ぺったん担当。",
-"img": null
+"img": "fuyu_mochitsukikawauso"
 },
 {
 "name": "ひいらぎことり",
@@ -542,7 +542,7 @@ const CARDS = [
 "acorn": "1",
 "power": 1,
 "text": "ひいらぎの実をくわえたことり。\nひとつだけ、だいじに持っている。",
-"img": null
+"img": "fuyu_hiiragikotori"
 },
 {
 "name": "さくらうさぎ",
