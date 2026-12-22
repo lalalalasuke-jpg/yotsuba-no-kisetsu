@@ -66,6 +66,8 @@ table.sum td:last-child{text-align:right}
 .wopts{display:grid;gap:10px;margin:12px 0 4px}
 .wopt{border-radius:14px;padding:12px 14px;text-align:left;line-height:1.5}
 .wopt .nm{font-weight:bold;font-size:17px}
+.mlab{font-size:13px;font-weight:bold;text-align:left;margin:10px 0 4px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 /* ===== デッキ ===== */
 .dk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 .dk .tile{background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 1px 3px #0002;font-size:12px}
@@ -210,11 +212,20 @@ function startSeason(){
   if(opts.length < 2) return go(opts[0]);
   // やさしい: おねがいを2つ見せて、えらんでもらう
   G.choosing = true; render();
+  const mini = (cs,none) => cs.length ? `<div class="mini">${cs.map(c=>cardHTML(c,{badge:true})).join("")}</div>` : `<div class="small">${none}</div>`;
+  const ask = () => {
   showModal(`<h2>${sn}のおねがいをえらぼう</h2>
     <p class="small">どちらか1つ。季節のおわりにかなっていたら、よつばの葉が1枚</p>
     <div class="wopts">${opts.map((w,i)=>`<button class="wopt" data-i="${i}"><div class="nm">${w.n}</div><div>${w.t}</div>
-      ${w.f(G)?'<div class="small">✅ いまのお庭でかなってる</div>':""}</button>`).join("")}</div>`);
+      ${w.f(G)?'<div class="small">✅ いまのお庭でかなってる</div>':""}</button>`).join("")}</div>
+    <div class="mlab">いまのお庭（${G.garden.length}/${GARDEN}）</div>${mini(G.garden,"まだだれもいないよ")}
+    <div class="mlab">いまの手札（${G.hand.length}まい）</div>${mini(G.hand,"手札はないよ")}
+    <p class="small">カードをタップすると大きく見られるよ</p>`);
   document.querySelectorAll(".wopt").forEach(el=>el.onclick=()=>{ closeModal(); go(opts[+el.dataset.i]); });
+  document.querySelectorAll("#mbox .mini .card").forEach(el=>el.onclick=()=>
+    showCard([...G.garden,...G.hand].find(c=>c.id===+el.dataset.id), ask));   // とじたら、えらぶまどにもどる
+  };
+  ask();
 }
 function startTurn(){
   G.turn++; G.matePlayed=0; G.toolPlayed=0; G.extraMate=0;
@@ -423,15 +434,16 @@ function pickFrom(from, n, msg, cb, mustChoose, listMode){
   UI.pick = {from, n, msg, cb, sel:[], cancel:!mustChoose};
   render();
 }
-function showCard(c){
-  const inHand = !!G && G.hand.includes(c);
+function showCard(c, back){
+  // back: とじたあとにもどるまど（おねがいをえらんでいるとき）。このあいだはカードを出せない
+  const inHand = !back && !!G && G.hand.includes(c);
   let btn = "";
   if(inHand && isMate(c)) btn = `<button class="main" id="act" ${canPlayMate()?"":"disabled"}>庭に出す</button>`;
   else if(inHand) btn = `<button class="main" id="act" ${canUseTool()?"":"disabled"}>使う</button>`;
   const info = isMate(c) ? `${c.season}・${c.kind}／どんぐり${c.acorn}／ハート${c.power}${c.mark?`（しるし＋${c.mark}）`:""}` : `${c.season}・${c.kind}`;
   showModal(`<div class="big">${cardHTML({...c,id:""})}</div><div>${info}</div><p style="white-space:pre-line">${c.text||""}</p>
     <div class="row" style="justify-content:center">${btn}<button id="mclose">とじる</button></div>`);
-  document.getElementById("mclose").onclick = closeModal;
+  document.getElementById("mclose").onclick = back || closeModal;
   const a = document.getElementById("act");
   if(a) a.onclick = ()=>{ closeModal(); isMate(c) ? playMate(c) : useTool(c); };
 }
