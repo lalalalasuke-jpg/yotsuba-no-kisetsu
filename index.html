@@ -20,6 +20,16 @@ button:disabled{opacity:.4;cursor:default}
 .panel{background:var(--paper);border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 1px 4px #0001}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .small{font-size:12px;opacity:.8}
+/* 英語版 */
+body.en{font-family:Candara,"Avenir Next","Nunito","Trebuchet MS","Segoe UI",sans-serif;font-variant-numeric:lining-nums}
+body.en .dk .tile .nm{white-space:normal;line-height:1.2}
+body.en h1{letter-spacing:.03em}
+body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
+#lang{display:flex;justify-content:flex-end;gap:4px}
+#lang button{padding:4px 12px;font-size:12px}
+#lang button.on{background:var(--ink);color:#fff}
+.gloss{background:#eef6ea;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left;font-size:13px;line-height:1.5}
+.gloss div+div{margin-top:4px}
 /* 季節のすごろく */
 #track{display:flex;gap:4px}
 #track div{flex:1;text-align:center;padding:5px 0;border-radius:8px;font-size:13px;background:#fff;opacity:.45}
@@ -84,7 +94,7 @@ body.tut #modal{align-items:flex-end;padding-bottom:calc(16px + env(safe-area-in
 body.tut #modal .big{width:min(200px,50vw)}
 .giftbox{background:#fff3d6;border-radius:12px;padding:10px;margin:8px 0;text-align:center;line-height:1.9}
 /* ===== デッキ ===== */
-.dk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .dk .tile{background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;box-shadow:0 1px 3px #0002;font-size:12px}
 .dk .tile.on{outline:3px solid #e2557a}
 .dk .tile .nm{font-weight:bold;font-size:13px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -117,6 +127,8 @@ body.tut #modal .big{width:min(200px,50vw)}
 .pack.p2{aspect-ratio:1135/1880}
 .pack.p2 .top{background-image:url(img/pack2_top.webp)}
 .pack.p2 .body{background-image:url(img/pack2_body.webp)}
+body.en .pack .body{background-image:url(img/pack1_en_body.webp)}
+body.en .pack.p2 .body{background-image:url(img/pack2_en_body.webp)}
 .pack.p2 .shine{-webkit-mask-image:url(img/pack2.webp);mask-image:url(img/pack2.webp)}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}
 .packs .pk{border-radius:14px;padding:10px 6px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;align-items:center}
@@ -169,6 +181,33 @@ body.tut #modal .big{width:min(200px,50vw)}
 <script src="data.js"></script>
 <script>
 "use strict";
+// ================= ことば（日本語／英語） =================
+// L("日本語","English") で、いまの言葉のほうを返す。カード名・季節などの日本語は、中では ID としてそのまま使う
+const LKEY = "yotsuba.lang.v1";
+let LANG = (()=>{
+  const q = new URLSearchParams(location.search).get("lang");
+  if(q==="ja" || q==="en") return q;
+  try{ const v = localStorage.getItem(LKEY); if(v==="ja" || v==="en") return v; }catch(e){}
+  return /^ja/i.test(navigator.language||"ja") ? "ja" : "en";       // はじめは、ブラウザの言葉にあわせる
+})();
+const L = (ja,en) => LANG==="en" ? en : ja;
+const WORD_EN = {"はる":"Spring","なつ":"Summer","あき":"Autumn","ふゆ":"Winter","なかま":"Friend","ようせい":"Fairy","どうぐ":"Tool","できごと":"Event",
+  "はる・なつ":"Spring & Summer","あき・ふゆ":"Autumn & Winter","和のお茶会":"Japanese Tea Party"};
+const W = s => L(s, WORD_EN[s]||s);                                   // 季節・種類・おすすめデッキの名前
+const cn = c => L(c.name, c.en||c.name), ct = c => L(c.text, c.en_text||c.text);
+const wn = w => L(w.n, w.en), wt = w => L(w.t, w.et);                  // おねがいの名前・説明
+const pl = (n,w,ws) => `${n} ${n===1?w:(ws||w+"s")}`;                  // 1 card / 2 cards
+const cimg = id => `img/${id}${L("","_en")}.jpg`;
+const dname = s => { const m = /^(?:じぶんのデッキ|My Deck )(\d)$/.exec(s); return m ? L("じぶんのデッキ","My Deck ")+m[1] : W(s); };
+const list_ = xs => xs.map(cn).join(L("・",", "));
+function setLang(v){
+  LANG = v;
+  document.documentElement.lang = v;
+  document.body.classList.toggle("en", v==="en");
+  document.title = L("よつばの季節 — ひとりで季節めぐり","Clover Seasons — A cozy solo card game");
+}
+setLang(LANG);
+
 // ================= データ =================
 const SEASONS = ["はる","なつ","あき","ふゆ"];
 const YEAR = ["はる","なつ","あき","ふゆ","はる"];
@@ -185,26 +224,28 @@ const nS=(g,s)=>g.garden.filter(c=>c.season===s).length;
 const hS=(g,s)=>g.garden.filter(c=>c.season===s).reduce((a,c)=>a+heart(c),0);
 const tot=g=>g.garden.reduce((a,c)=>a+heart(c),0);
 const WISHES = [];
-[["はる","お花見しよう","春らんまん"],["なつ","夏祭りにいこう","ひまわり畑"],["あき","お月見しよう","みのりの秋"],["ふゆ","こたつでぬくぬく","雪の日のあそび"]].forEach(([s,a,b])=>{
-  WISHES.push({n:a,s,p:2,t:`庭に${s}のなかまが2人`,f:g=>nS(g,s)>=2});
-  WISHES.push({n:b,s,p:3,t:`${s}のなかまのハート合計が6以上`,f:g=>hS(g,s)>=6});
+[["はる","お花見しよう","春らんまん","Let's Have a Hanami","Spring in Full Bloom"],["なつ","夏祭りにいこう","ひまわり畑","Off to the Summer Festival","Sunflower Field"],
+ ["あき","お月見しよう","みのりの秋","Let's Watch the Moon","Autumn Harvest"],["ふゆ","こたつでぬくぬく","雪の日のあそび","Cozy in the Kotatsu","Snow Day Fun"]].forEach(([s,a,b,ea,eb])=>{
+  const e = WORD_EN[s];
+  WISHES.push({n:a,en:ea,et:`2 ${e} friends in the garden`,s,p:2,t:`庭に${s}のなかまが2人`,f:g=>nS(g,s)>=2});
+  WISHES.push({n:b,en:eb,et:`${e} friends have 6 or more hearts in total`,s,p:3,t:`${s}のなかまのハート合計が6以上`,f:g=>hS(g,s)>=6});
 });
 WISHES.push(
- {n:"にぎやかなお庭",p:2,t:"庭が5人でいっぱい",f:g=>g.garden.length>=5},
- {n:"ちいさななかよし",p:2,t:"ハート2以下のなかまが3人",f:g=>g.garden.filter(c=>heart(c)<=2).length>=3},
- {n:"季節のパレード",p:2,t:"3つの季節のなかまがいる",f:g=>new Set(g.garden.map(c=>c.season)).size>=3},
- {n:"ハートいっぱい",p:2,t:"ハートのしるしが3つ",f:g=>g.garden.reduce((a,c)=>a+(c.mark||0),0)>=3},
- {n:"おおきな花束",p:3,t:"庭のハート合計が20以上",f:g=>tot(g)>=20},
- {n:"おでかけのしたく",p:2,t:"どうぐ・できごとを合計3枚つかった",f:g=>g.usedTotal>=3},
- {n:"三きょうだい",p:3,t:"同じ季節のなかまが3人",f:g=>SEASONS.some(s=>nS(g,s)>=3)},
- {n:"ようせいに会いたい",p:3,t:"ようせいが庭にいる",f:g=>g.garden.some(c=>c.kind==="ようせい")},
- {n:"どんぐりひろい",sp:1,p:2,t:"庭のどんぐりが合計8つ以上（金は数えない）",f:g=>g.garden.reduce((a,c)=>a+acorn(c),0)>=8},
- {n:"つつましいお庭",sp:1,p:3,t:"庭に4人以上いて、どんぐりは合計5つ以下",f:g=>g.garden.length>=4&&g.garden.reduce((a,c)=>a+acorn(c),0)<=5},
- {n:"ちいさなハート",sp:1,p:3,t:"庭に3人以上いて、全員ハート3以下",f:g=>g.garden.length>=3&&g.garden.every(c=>heart(c)<=3)},
- {n:"きらきら",sp:1,p:2,t:"どんぐり3つのなかまが庭にいる",f:g=>g.garden.some(c=>acorn(c)===3)},
- {n:"みんなおそろい",sp:1,p:3,t:"どんぐり1つのなかまが4人",f:g=>g.garden.filter(c=>c.kind==="なかま"&&acorn(c)===1).length>=4},
- {n:"でこぼこコンビ",sp:1,p:2,t:"ハート1のなかまと、ハート4以上のなかまがいる",f:g=>g.garden.some(c=>heart(c)===1)&&g.garden.some(c=>heart(c)>=4)},
- {n:"ぴったり",sp:1,p:3,t:"庭のハート合計がちょうど12",f:g=>tot(g)===12},
+ {n:"にぎやかなお庭",en:"A Lively Garden",et:"The garden is full, with 5 friends",p:2,t:"庭が5人でいっぱい",f:g=>g.garden.length>=5},
+ {n:"ちいさななかよし",en:"Little Pals",et:"3 friends with 2 hearts or fewer",p:2,t:"ハート2以下のなかまが3人",f:g=>g.garden.filter(c=>heart(c)<=2).length>=3},
+ {n:"季節のパレード",en:"Season Parade",et:"Friends from 3 different seasons",p:2,t:"3つの季節のなかまがいる",f:g=>new Set(g.garden.map(c=>c.season)).size>=3},
+ {n:"ハートいっぱい",en:"Full of Heart",et:"3 added hearts (+1 marks) in the garden",p:2,t:"ハートのしるしが3つ",f:g=>g.garden.reduce((a,c)=>a+(c.mark||0),0)>=3},
+ {n:"おおきな花束",en:"A Big Bouquet",et:"20 or more hearts in the garden",p:3,t:"庭のハート合計が20以上",f:g=>tot(g)>=20},
+ {n:"おでかけのしたく",en:"Ready to Go Out",et:"3 Tools or Events used so far",p:2,t:"どうぐ・できごとを合計3枚つかった",f:g=>g.usedTotal>=3},
+ {n:"三きょうだい",en:"Three of a Kind",et:"3 friends from the same season",p:3,t:"同じ季節のなかまが3人",f:g=>SEASONS.some(s=>nS(g,s)>=3)},
+ {n:"ようせいに会いたい",en:"Meet a Fairy",et:"A Fairy is in the garden",p:3,t:"ようせいが庭にいる",f:g=>g.garden.some(c=>c.kind==="ようせい")},
+ {n:"どんぐりひろい",en:"Acorn Gathering",et:"8 or more acorns in the garden (gold ones don't count)",sp:1,p:2,t:"庭のどんぐりが合計8つ以上（金は数えない）",f:g=>g.garden.reduce((a,c)=>a+acorn(c),0)>=8},
+ {n:"つつましいお庭",en:"A Modest Garden",et:"4 or more friends with 5 acorns or fewer in total",sp:1,p:3,t:"庭に4人以上いて、どんぐりは合計5つ以下",f:g=>g.garden.length>=4&&g.garden.reduce((a,c)=>a+acorn(c),0)<=5},
+ {n:"ちいさなハート",en:"Small Hearts",et:"3 or more friends, all with 3 hearts or fewer",sp:1,p:3,t:"庭に3人以上いて、全員ハート3以下",f:g=>g.garden.length>=3&&g.garden.every(c=>heart(c)<=3)},
+ {n:"きらきら",en:"Sparkle",et:"A 3-acorn friend is in the garden",sp:1,p:2,t:"どんぐり3つのなかまが庭にいる",f:g=>g.garden.some(c=>acorn(c)===3)},
+ {n:"みんなおそろい",en:"All Matching",et:"4 friends with 1 acorn",sp:1,p:3,t:"どんぐり1つのなかまが4人",f:g=>g.garden.filter(c=>c.kind==="なかま"&&acorn(c)===1).length>=4},
+ {n:"でこぼこコンビ",en:"Odd Couple",et:"A friend with 1 heart and a friend with 4 or more",sp:1,p:2,t:"ハート1のなかまと、ハート4以上のなかまがいる",f:g=>g.garden.some(c=>heart(c)===1)&&g.garden.some(c=>heart(c)>=4)},
+ {n:"ぴったり",en:"Just Right",et:"Exactly 12 hearts in the garden",sp:1,p:3,t:"庭のハート合計がちょうど12",f:g=>tot(g)===12},
 );
 
 // ================= ゲームの状態 =================
@@ -215,7 +256,8 @@ const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]
 let uid = 0;
 const inst = c => ({...c, id:++uid, mark:0});
 
-const LEVELS = {easy:"やさしい", normal:"ふつう", hard:"むずかしめ"};
+const LEVELS = {easy:["やさしい","Easy"], normal:["ふつう","Normal"], hard:["むずかしめ","Hard"]};
+const lv = k => L(...LEVELS[k]);
 function newGame(level, names){
   // level: easy=おねがいを2つから選べる／normal／hard=さいしょのはるはおねがいなし（12/23 sim_level.py でクリア 約60/30/20%）
   // names: デッキのカード名20まい（デッキをえらぶ画面で決める）
@@ -233,9 +275,9 @@ function wishPool(season){
   return WISHES.filter(w=>(w.s===season||!w.s) && !w.sp);   // 特殊なおねがいは2人用だけ（ひとり用に入れるとむずかしめでクリア5%）
 }
 function startSeason(){
-  const s = YEAR[G.si], sn = `${s}${G.si===4?"（2回目）":""}`;
+  const s = YEAR[G.si], sn = W(s) + (G.si===4?L("（2回目）"," (again)"):"");
   G.turn = 0; G.wish = null;
-  const go = w => { G.choosing = false; G.wish = w; log(`── ${sn}がはじまった ──` + (w?`　おねがい「${w.n}」`:"　（じゅんびの季節）")); startTurn(); };
+  const go = w => { G.choosing = false; G.wish = w; log(L(`── ${sn}がはじまった ──`,`── ${sn} begins ──`) + (w?L(`　おねがい「${w.n}」`,` Wish: ${w.en}`):L("　（じゅんびの季節）"," (a season to prepare)"))); startTurn(); };
   if(G.hard && G.si===0) return go(null);
   const opts = shuffle(wishPool(s).slice()).slice(0, G.easy ? 2 : 1);
   if(opts.length < 2) return go(opts[0]);
@@ -243,13 +285,13 @@ function startSeason(){
   G.choosing = true; render();
   const mini = (cs,none) => cs.length ? `<div class="mini">${cs.map(c=>cardHTML(c,{badge:true})).join("")}</div>` : `<div class="small">${none}</div>`;
   const ask = () => {
-  showModal(`<h2>${sn}のおねがいをえらぼう</h2>
-    <p class="small">どちらか1つ。季節のおわりにかなっていたら、よつばの葉が1枚</p>
-    <div class="wopts">${opts.map((w,i)=>`<button class="wopt" data-i="${i}"><div class="nm">${w.n}</div><div>${w.t}</div>
-      ${w.f(G)?'<div class="small">✅ いまのお庭でかなってる</div>':""}</button>`).join("")}</div>
-    <div class="mlab">いまのお庭（${G.garden.length}/${GARDEN}）</div>${mini(G.garden,"まだだれもいないよ")}
-    <div class="mlab">いまの手札（${G.hand.length}まい）</div>${mini(G.hand,"手札はないよ")}
-    <p class="small">カードをタップすると大きく見られるよ</p>`);
+  showModal(`<h2>${L(`${sn}のおねがいをえらぼう`,`Choose a Wish for ${sn}`)}</h2>
+    <p class="small">${L("どちらか1つ。季節のおわりにかなっていたら、よつばの葉が1枚","Pick one. If it has come true when the season ends, you get 1 clover leaf.")}</p>
+    <div class="wopts">${opts.map((w,i)=>`<button class="wopt" data-i="${i}"><div class="nm">${wn(w)}</div><div>${wt(w)}</div>
+      ${w.f(G)?`<div class="small">✅ ${L("いまのお庭でかなってる","Already true in your garden")}</div>`:""}</button>`).join("")}</div>
+    <div class="mlab">${L("いまのお庭","Your garden")} (${G.garden.length}/${GARDEN})</div>${mini(G.garden,L("まだだれもいないよ","No one is here yet"))}
+    <div class="mlab">${L("いまの手札","Your hand")} (${G.hand.length})</div>${mini(G.hand,L("手札はないよ","No cards in hand"))}
+    <p class="small">${L("カードをタップすると大きく見られるよ","Tap a card to see it larger")}</p>`);
   document.querySelectorAll(".wopt").forEach(el=>el.onclick=()=>{ closeModal(); go(opts[+el.dataset.i]); });
   document.querySelectorAll("#mbox .mini .card").forEach(el=>el.onclick=()=>
     showCard([...G.garden,...G.hand].find(c=>c.id===+el.dataset.id), ask));   // とじたら、えらぶまどにもどる
@@ -258,7 +300,7 @@ function startSeason(){
 }
 function startTurn(){
   G.turn++; G.matePlayed=0; G.toolPlayed=0; G.extraMate=0;
-  draw(); log(`${G.turn}回目の番：1枚引いた`);
+  draw(); log(L(`${G.turn}回目の番：1枚引いた`,`Turn ${G.turn}: drew 1 card`));
   render();
 }
 function canPlayMate(){ return G.matePlayed < 1 + G.extraMate; }
@@ -267,11 +309,11 @@ function hasYousei(){ return G.garden.some(c=>c.kind==="ようせい"); }
 
 // ---- なかまを庭に出す ----
 function playMate(c){
-  if(c.kind==="ようせい" && hasYousei()){ toast("ようせいは庭に1人までだよ"); return; }
-  const place = () => { G.hand = G.hand.filter(x=>x!==c); G.garden.push(c); G.matePlayed++; log(`${c.name} を庭に出した`); render(); };
+  if(c.kind==="ようせい" && hasYousei()){ toast(L("ようせいは庭に1人までだよ","Only 1 Fairy can be in the garden")); return; }
+  const place = () => { G.hand = G.hand.filter(x=>x!==c); G.garden.push(c); G.matePlayed++; log(L(`${c.name} を庭に出した`,`${c.en} came to the garden`)); render(); };
   if(G.garden.length >= GARDEN){
-    pickFrom(G.garden, 1, "庭がいっぱい！おうちに帰ってもらう子をえらんでね", ([out])=>{
-      G.garden = G.garden.filter(x=>x!==out); G.discard.push(out); log(`${out.name} はおうちに帰った`); place();
+    pickFrom(G.garden, 1, L("庭がいっぱい！おうちに帰ってもらう子をえらんでね","The garden is full! Choose a friend to send home"), ([out])=>{
+      G.garden = G.garden.filter(x=>x!==out); G.discard.push(out); log(L(`${out.name} はおうちに帰った`,`${out.en} went home`)); place();
     }, false);
   } else place();
 }
@@ -280,44 +322,44 @@ function playMate(c){
 function useTool(c){
   const e = c.effect || ["none"];
   const done = (msg) => { G.hand = G.hand.filter(x=>x!==c); G.discard.push(c); G.toolPlayed++; G.usedTotal++;
-                          log(`${c.name} を使った` + (msg?`：${msg}`:"")); render(); };
+                          log(L(`${c.name} を使った`,`Used ${c.en}`) + (msg?L("：",": ")+msg:"")); render(); };
   const cur = YEAR[G.si];
   const t = e[0];
   if(t==="plus"){            // なかま n人のハート＋v
-    if(!G.garden.length) return toast("庭になかまがいないと使えないよ");
+    if(!G.garden.length) return toast(L("庭になかまがいないと使えないよ","You need a friend in the garden to use this"));
     const n = Math.min(e[1], G.garden.length);
-    pickFrom(G.garden, n, `ハート＋${e[2]}するなかまを${n}人えらんでね`, xs=>{ xs.forEach(x=>x.mark+=e[2]); done(xs.map(x=>x.name).join("・")+` ＋${e[2]}`); }, false);
+    pickFrom(G.garden, n, L(`ハート＋${e[2]}するなかまを${n}人えらんでね`,`Choose ${pl(n,"friend")} to get +${pl(e[2],"heart")}`), xs=>{ xs.forEach(x=>x.mark+=e[2]); done(list_(xs)+L(` ＋${e[2]}`,` +${e[2]}`)); }, false);
   } else if(t==="season_all"){
-    const xs = G.garden.filter(x=>x.season===e[1]); xs.forEach(x=>x.mark++); done(`${e[1]}のなかま${xs.length}人に＋1`);
+    const xs = G.garden.filter(x=>x.season===e[1]); xs.forEach(x=>x.mark++); done(L(`${e[1]}のなかま${xs.length}人に＋1`,`+1 to ${pl(xs.length,W(e[1])+" friend")}`));
   } else if(t==="all"){
-    G.garden.forEach(x=>x.mark++); done(`なかま${G.garden.length}人に＋1`);
+    G.garden.forEach(x=>x.mark++); done(L(`なかま${G.garden.length}人に＋1`,`+1 to ${pl(G.garden.length,"friend")}`));
   } else if(t==="season_one"){
     const xs = G.garden.filter(x=>x.season===e[1]);
-    if(!xs.length) return toast(`庭に${e[1]}のなかまがいないと使えないよ`);
-    pickFrom(xs, 1, `ハート＋${e[2]}する${e[1]}のなかまをえらんでね`, ([x])=>{ x.mark+=e[2]; done(`${x.name} ＋${e[2]}`); }, false);
+    if(!xs.length) return toast(L(`庭に${e[1]}のなかまがいないと使えないよ`,`You need ${e[1]==="あき"?"an":"a"} ${W(e[1])} friend in the garden to use this`));
+    pickFrom(xs, 1, L(`ハート＋${e[2]}する${e[1]}のなかまをえらんでね`,`Choose ${e[1]==="あき"?"an":"a"} ${W(e[1])} friend to get +${pl(e[2],"heart")}`), ([x])=>{ x.mark+=e[2]; done(L(`${x.name} ＋${e[2]}`,`${x.en} +${e[2]}`)); }, false);
   } else if(t==="plus_winter"){
-    if(!G.garden.length) return toast("庭になかまがいないと使えないよ");
-    pickFrom(G.garden, 1, "ハートをふやすなかまをえらんでね（ふゆのなかまなら＋2）", ([x])=>{ const v = x.season==="ふゆ"?2:1; x.mark+=v; done(`${x.name} ＋${v}`); }, false);
+    if(!G.garden.length) return toast(L("庭になかまがいないと使えないよ","You need a friend in the garden to use this"));
+    pickFrom(G.garden, 1, L("ハートをふやすなかまをえらんでね（ふゆのなかまなら＋2）","Choose a friend to get +1 heart (+2 for a Winter friend)"), ([x])=>{ const v = x.season==="ふゆ"?2:1; x.mark+=v; done(L(`${x.name} ＋${v}`,`${x.en} +${v}`)); }, false);
   } else if(t==="search_nakama" || t==="search_kind" || t==="search_name"){
     const ok = t==="search_nakama" ? x=>x.kind==="なかま"&&x.season===e[1] : t==="search_kind" ? x=>x.kind===e[1] : x=>x.name===e[1];
     const i = G.deck.findIndex(ok);
-    if(i<0){ done("見つからなかった…"); return; }
-    const [x] = G.deck.splice(i,1); G.hand.push(x); shuffle(G.deck); done(`${x.name} を手札に`);
+    if(i<0){ done(L("見つからなかった…","found nothing...")); return; }
+    const [x] = G.deck.splice(i,1); G.hand.push(x); shuffle(G.deck); done(L(`${x.name} を手札に`,`${x.en} joined your hand`));
   } else if(t==="draw_sun"){
-    const n = cur==="なつ"?2:1; draw(n); done(`${n}枚引いた`);
+    const n = cur==="なつ"?2:1; draw(n); done(L(`${n}枚引いた`,`drew ${pl(n,"card")}`));
   } else if(t==="draw"){
-    draw(e[1]); done(`${e[1]}枚引いた`);
+    draw(e[1]); done(L(`${e[1]}枚引いた`,`drew ${pl(e[1],"card")}`));
   } else if(t==="recall"){
     const xs = G.discard.slice();
-    if(!xs.length) return toast("捨て札がまだないよ");
-    pickFrom(xs, 1, "手札にもどすカードをえらんでね", ([x])=>{ G.discard = G.discard.filter(y=>y!==x); x.mark=0; G.hand.push(x); done(`${x.name} を手札に`); }, false, true);
+    if(!xs.length) return toast(L("捨て札がまだないよ","The discard pile is still empty"));
+    pickFrom(xs, 1, L("手札にもどすカードをえらんでね","Choose a card to return to your hand"), ([x])=>{ G.discard = G.discard.filter(y=>y!==x); x.mark=0; G.hand.push(x); done(L(`${x.name} を手札に`,`${x.en} joined your hand`)); }, false, true);
   } else if(t==="extra_play"){
-    G.extraMate++; done("このあと、なかまをもう1人出せる");
+    G.extraMate++; done(L("このあと、なかまをもう1人出せる","you can play 1 more friend this turn"));
   } else if(t==="wish_swap"){
     if(G.wish){ const pool = wishPool(YEAR[G.si]).filter(w=>w!==G.wish); G.wish = shuffle(pool)[0]; }
-    draw(1); done(G.wish?`おねがいが「${G.wish.n}」になった。1枚引いた`:"1枚引いた");
+    draw(1); done(G.wish?L(`おねがいが「${G.wish.n}」になった。1枚引いた`,`the Wish is now "${G.wish.en}". Drew 1 card`):L("1枚引いた","drew 1 card"));
   } else {
-    done("（効果なし）");
+    done(L("（効果なし）","(no effect)"));
   }
 }
 
@@ -325,7 +367,7 @@ function useTool(c){
 function endTurn(){
   if(G.hand.length > HAND_MAX){
     const n = G.hand.length - HAND_MAX;
-    pickFrom(G.hand, n, `手札は7枚まで。捨てるカードを${n}枚えらんでね`, xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(`${xs.map(x=>x.name).join("・")} を捨てた`); endTurn(); }, true, true);
+    pickFrom(G.hand, n, L(`手札は7枚まで。捨てるカードを${n}枚えらんでね`,`You can keep 7 cards. Choose ${pl(n,"card")} to discard`), xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(L(`${list_(xs)} を捨てた`,`Discarded ${list_(xs)}`)); endTurn(); }, true, true);
     return;
   }
   if(G.turn < TURNS){ startTurn(); return; }
@@ -336,13 +378,13 @@ function endTurn(){
   let ok = null;
   if(G.wish){ ok = G.wish.f(G); if(ok) G.leaves++; }
   G.seasonLog.push({s, shun, wish:G.wish, ok});
-  log(`${s}のおわり：旬ポイント ${shun}` + (G.wish?`／おねがい ${ok?"かなった🍀":"かなわなかった"}`:""));
+  log(L(`${s}のおわり：旬ポイント ${shun}`,`End of ${W(s)}: ${pl(shun,"Season Point")}`) + (G.wish?L(`／おねがい ${ok?"かなった🍀":"かなわなかった"}`,` / Wish ${ok?"came true 🍀":"did not come true"}`):""));
   const last = G.si === YEAR.length-1;
-  showModal(`<h2>${s}のおわり</h2>
-    <p>庭の${s}のなかまのハート：<b>旬ポイント ${shun}</b></p>
-    ${G.wish?`<p>おねがい「${G.wish.n}」……${ok?"<b>かなった！🍀 よつばの葉を1枚</b>":"かなわなかった"}</p>`:"<p>（じゅんびの季節なので、おねがいはなし）</p>"}
-    <p class="small">いまの得点 ${G.score}／よつばの葉 ${G.leaves}枚</p>
-    <button class="main" id="mnext">${last?"1年のおわりへ":"つぎの季節へ"}</button>`);
+  showModal(`<h2>${L(`${s}のおわり`,`End of ${W(s)}`)}</h2>
+    <p>${L(`庭の${s}のなかまのハート：<b>旬ポイント ${shun}</b>`,`Hearts of your ${W(s)} friends: <b>${pl(shun,"Season Point")}</b>`)}</p>
+    ${G.wish?`<p>${L(`おねがい「${G.wish.n}」……${ok?"<b>かなった！🍀 よつばの葉を1枚</b>":"かなわなかった"}`,`Wish "${G.wish.en}"... ${ok?"<b>It came true! 🍀 You got 1 clover leaf</b>":"It didn't come true this time"}`)}</p>`:`<p>${L("（じゅんびの季節なので、おねがいはなし）","(A season to prepare, so there was no Wish)")}</p>`}
+    <p class="small">${L(`いまの得点 ${G.score}／よつばの葉 ${G.leaves}枚`,`Score ${G.score} / Clover leaves ${G.leaves}`)}</p>
+    <button class="main" id="mnext">${last?L("1年のおわりへ","See your year"):L("つぎの季節へ","Next season")}</button>`);
   document.getElementById("mnext").onclick = ()=>{ closeModal(); if(G.tut) return; if(last) finish(); else { G.si++; startSeason(); } };
 }
 function finish(){
@@ -352,23 +394,23 @@ function finish(){
   const need = G.hard ? 4 : 4;
   const clear = G.leaves >= need;
   const stars = total>=65?3: total>=55?2:1;
-  const got = [["遊びきった", REWARD.play]];
-  if(clear) got.push(["クリア", REWARD.clear]);
-  if(clear && stars===3) got.push(["三つ星", REWARD.star3]);
-  if(clear && G.hard) got.push(["むずかしめクリア", REWARD.hard]);
+  const got = [[L("遊びきった","Finished the year"), REWARD.play]];
+  if(clear) got.push([L("クリア","Cleared"), REWARD.clear]);
+  if(clear && stars===3) got.push([L("三つ星","3 stars"), REWARD.star3]);
+  if(clear && G.hard) got.push([L("むずかしめクリア","Cleared on Hard"), REWARD.hard]);
   const gain = got.reduce((a,x)=>a+x[1],0), z = loadZ();
   if(!G.paid){ G.paid = true; z.tickets += gain; saveZ(z); }
-  const rows = G.seasonLog.map((x,i)=>`<tr><td>${x.s}${i===4?"（2回目）":""}の旬</td><td>${x.shun}</td></tr>`).join("");
-  showModal(`<h2>1年のおわり</h2>
-    <div style="font-size:22px;margin:6px 0">${clear?"🍀 よつばのクリア！":"よつばの葉 "+G.leaves+"／"+(G.hard?4:5)+"枚"}</div>
+  const rows = G.seasonLog.map((x,i)=>`<tr><td>${L(`${x.s}${i===4?"（2回目）":""}の旬`,`${W(x.s)}${i===4?" (again)":""} points`)}</td><td>${x.shun}</td></tr>`).join("");
+  showModal(`<h2>${L("1年のおわり","The Year Is Over")}</h2>
+    <div style="font-size:22px;margin:6px 0">${clear?L("🍀 よつばのクリア！","🍀 Clover Complete!"):L(`よつばの葉 ${G.leaves}／${G.hard?4:5}枚`,`Clover leaves ${G.leaves}/${G.hard?4:5}`)}</div>
     <div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
     <table class="sum">${rows}
-      <tr><td>庭のなかまのハート</td><td>${gardenPts}</td></tr>
-      <tr><td>よつばボーナス（4つの季節）</td><td>${yotsuba?5:0}</td></tr>
-      <tr><td><b>合計</b></td><td><b>${total}</b></td></tr></table>
-    <p class="small">ほし：54点まで★／55〜64点★★／65点いじょう★★★（${LEVELS[G.level]}）</p>
-    <div class="gain">🎁 パックを <b>${gain}つ</b> もらったよ！<div class="small" style="line-height:1.5">${got.map(([t,n],i)=>`${t} ${i?"＋":""}${n}`).join("　")}</div><button id="gopk">パックをひらく（${z.tickets}）</button></div>
-    <div class="row" style="justify-content:center"><button class="main" id="again">もういちど</button><button id="totop">はじめの画面</button></div>`);
+      <tr><td>${L("庭のなかまのハート","Hearts in the garden")}</td><td>${gardenPts}</td></tr>
+      <tr><td>${L("よつばボーナス（4つの季節）","Clover bonus (all 4 seasons)")}</td><td>${yotsuba?5:0}</td></tr>
+      <tr><td><b>${L("合計","Total")}</b></td><td><b>${total}</b></td></tr></table>
+    <p class="small">${L("ほし：54点まで★／55〜64点★★／65点いじょう★★★","Stars: up to 54 ★ / 55–64 ★★ / 65 or more ★★★")} (${lv(G.level)})</p>
+    <div class="gain">${L(`🎁 パックを <b>${gain}つ</b> もらったよ！`,`🎁 You got <b>${pl(gain,"pack")}</b>!`)}<div class="small" style="line-height:1.5">${got.map(([t,n],i)=>`${t} ${i?"+":""}${n}`).join(L("　"," &nbsp; "))}</div><button id="gopk">${L("パックをひらく","Open packs")} (${z.tickets})</button></div>
+    <div class="row" style="justify-content:center"><button class="main" id="again">${L("もういちど","Play again")}</button><button id="totop">${L("はじめの画面","Back to decks")}</button></div>`);
   document.getElementById("gopk").onclick = ()=>{ closeModal(); G=null; renderPack(); };
   document.getElementById("again").onclick = ()=>{ closeModal(); newGame(G.level, UI.deck.cards); };
   document.getElementById("totop").onclick = ()=>{ closeModal(); G=null; renderDecks(); };
@@ -379,10 +421,10 @@ function cardHTML(c, opt={}){
   const cls = ["card"]; if(opt.cls) cls.push(opt.cls);
   const kc = c.kind==="なかま" ? c.season : c.kind;
   let inner;
-  if(c.img) inner = `<img src="img/${c.img}.jpg" alt="${c.name}" loading="lazy">`;
-  else inner = `<div class="ph k-${kc}"><div class="nm">${MARK[c.season]||""}${c.name}</div>
+  if(c.img) inner = `<img src="${cimg(c.img)}" alt="${cn(c)}" loading="lazy">`;
+  else inner = `<div class="ph k-${kc}"><div class="nm">${MARK[c.season]||""}${cn(c)}</div>
      <div class="art">${KIND_EMOJI[c.kind]||MARK[c.season]}</div>
-     <div class="tx">${(c.text||"").replace(/\n/g,"<br>")}</div></div>`;
+     <div class="tx">${(ct(c)||"").replace(/\n/g,"<br>")}</div></div>`;
   const badge = (opt.badge && isMate(c)) ? `<div class="badge ${c.mark?"up":""}">♥${heart(c)}${c.mark?`<span class="small">(+${c.mark})</span>`:""}</div>` : "";
   return `<div class="${cls.join(" ")}" data-id="${c.id??""}" data-name="${c.name}">${inner}${badge}</div>`;
 }
@@ -390,28 +432,34 @@ function renderTitle(){
   UI.screen = "title";
   document.getElementById("bar").style.display="none";
   const app = document.getElementById("app"), z = loadZ();
-  app.innerHTML = `<h1>🍀 よつばの季節 🍀</h1>
-   <div class="panel"><b>ひとりで季節めぐり</b>
-     <p class="small">はる→なつ→あき→ふゆ→はる。季節ごとに3回の番で、なかまを庭に出してハートを集めよう。<br>
+  app.innerHTML = `<div id="lang"><button data-l="ja" class="${L("on","")}">日本語</button><button data-l="en" class="${L("","on")}">English</button></div>
+   <h1>🍀 ${L("よつばの季節","Clover Seasons")} 🍀</h1>
+   <div class="panel"><b>${L("ひとりで季節めぐり","A cozy card game for one")}</b>
+     <p class="small">${L(`はる→なつ→あき→ふゆ→はる。季節ごとに3回の番で、なかまを庭に出してハートを集めよう。<br>
      季節のおわりに「おねがい」をかなえると、よつばの葉が1枚。4枚そろえばクリア！<br>
-     20まいのデッキで、手札5枚からスタート。</p>
-     ${z.gift?"":`<div class="giftbox">🎁 <b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！<br><button class="main" id="gotut">チュートリアルをやる</button></div>`}
-     <div class="row" style="justify-content:center"><button class="${z.gift?"main":""}" id="goplay">あそぶ（デッキをえらぶ）</button><button id="gorules">あそびかた</button></div></div>
-   <div class="panel"><b>🎁 パックとずかん</b>
-     <span class="small">　まだひらいていないパック <b>${z.tickets}</b>つ</span>
-     <p class="small">当てたカードで、じぶんのデッキが組めるよ。<br>
-     1年を遊びきるとパックがもらえるよ。クリアや三つ星、むずかしめのクリアでふえるよ（1つ5まい入り）。</p>
-     <div class="packs">${PACKS.map((p,i)=>`<button class="pk" data-p="${i}"><img src="${p.img}" alt=""><b>${p.name}</b>
-       <span class="small">ずかん ${zCount(z,p)}/${p.list.length}</span></button>`).join("")}</div>
-     <div class="row" style="justify-content:center"><button id="gozk">ずかんを見る</button></div></div>
+     20まいのデッキで、手札5枚からスタート。`,`Spring, Summer, Autumn, Winter, and Spring again. You have 3 turns each season to invite friends to your garden and gather hearts.<br>
+     Make a Wish come true by the end of the season to get a clover leaf. Collect 4 leaves to win!<br>
+     You start with a 20-card deck and 5 cards in hand.`)}</p>
+     ${z.gift?"":`<div class="giftbox">🎁 ${L(`<b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！`,`<b>New here?</b><br>Finish the tutorial to get <b>${GIFT} packs</b> as a gift!`)}<br><button class="main" id="gotut">${L("チュートリアルをやる","Play the tutorial")}</button></div>`}
+     <div class="row" style="justify-content:center"><button class="${z.gift?"main":""}" id="goplay">${L("あそぶ（デッキをえらぶ）","Play (choose a deck)")}</button><button id="gorules">${L("あそびかた","How to play")}</button>${L("",'<button id="gogl">Glossary</button>')}</div></div>
+   <div class="panel"><b>🎁 ${L("パックとずかん","Packs & Collection")}</b>
+     <span class="small">　${L(`まだひらいていないパック <b>${z.tickets}</b>つ`,`Unopened packs: <b>${z.tickets}</b>`)}</span>
+     <p class="small">${L(`当てたカードで、じぶんのデッキが組めるよ。<br>
+     1年を遊びきるとパックがもらえるよ。クリアや三つ星、むずかしめのクリアでふえるよ（1つ5まい入り）。`,`Build your own decks with the cards you find.<br>
+     Finish a year to earn packs (5 cards each). You get more for clearing, for 3 stars, and for clearing on Hard.`)}</p>
+     <div class="packs">${PACKS.map((p,i)=>`<button class="pk" data-p="${i}"><img src="${L(p.img,p.img.replace(".webp","_en.webp"))}" alt=""><b>${pname(p)}</b>
+       <span class="small">${L("ずかん","Collected")} ${zCount(z,p)}/${p.list.length}</span></button>`).join("")}</div>
+     <div class="row" style="justify-content:center"><button id="gozk">${L("ずかんを見る","View collection")}</button></div></div>
 `;
+  document.querySelectorAll("#lang button").forEach(el=>el.onclick=()=>{ setLang(el.dataset.l); try{ localStorage.setItem(LKEY, LANG); }catch(e){} renderTitle(); });
+  if(LANG==="en") document.getElementById("gogl").onclick = showGlossary;
   if(!z.gift) document.getElementById("gotut").onclick = startTut;
   document.getElementById("gorules").onclick = showRules;
   document.getElementById("goplay").onclick = ()=>{
     if(z.gift || z.asked) return renderDecks();
     z.asked = true; saveZ(z);   // 聞くのは1回だけ（とばしても、タイトルからいつでもできる）
-    showModal(`<h2>はじめてかな？</h2><p>さくらうさぎが、遊びかたを教えてくれるよ。<br>おわると、パックを<b>${GIFT}つ</b>もらえるよ🎁</p>
-      <div class="row" style="justify-content:center"><button id="mno">とばす</button><button class="main" id="myes">やってみる</button></div>`);
+    showModal(`${L(`<h2>はじめてかな？</h2><p>さくらうさぎが、遊びかたを教えてくれるよ。<br>おわると、パックを<b>${GIFT}つ</b>もらえるよ🎁</p>`,`<h2>First time here?</h2><p>Sakura Bunny will show you how to play.<br>Finish to get <b>${GIFT} packs</b> 🎁</p>`)}
+      <div class="row" style="justify-content:center"><button id="mno">${L("とばす","Skip")}</button><button class="main" id="myes">${L("やってみる","Let's try it")}</button></div>`);
     document.getElementById("mno").onclick = ()=>{ closeModal(); renderDecks(); };
     document.getElementById("myes").onclick = startTut;
   };
@@ -428,29 +476,29 @@ function render(){
   app.innerHTML = `
    <div id="track">${YEAR.map((x,i)=>{
       const lg = G.seasonLog[i]; const cls = i===G.si?"now":(i<G.si?"done":"");
-      return `<div class="k-${x} ${cls}">${MARK[x]}${x}<div class="leaf">${lg?(lg.ok?"🍀":(lg.wish?"・":"")):(i===G.si?`${G.turn}/${TURNS}`:"")}</div></div>`;}).join("")}</div>
+      return `<div class="k-${x} ${cls}">${MARK[x]}${W(x)}<div class="leaf">${lg?(lg.ok?"🍀":(lg.wish?"・":"")):(i===G.si?`${G.turn}/${TURNS}`:"")}</div></div>`;}).join("")}</div>
    <div class="row small" style="justify-content:space-between;margin:6px 2px">
-     <span>得点 <b>${G.score}</b>（いまの旬 ${shun}）</span><span>よつばの葉 <b>${G.leaves}</b></span><span>山札 ${G.deck.length}</span></div>
-   <div class="panel ${wishOk?"ok":""}" id="wish">${G.wish?`<div class="small">${s}のおねがい</div>
-      <div class="nm">${G.wish.n}</div><div>${G.wish.t}</div><div class="small">${wishOk?"✅ いまかなってる！季節のおわりまでこのままなら葉っぱ1枚":"まだかなってないよ"}</div>`
-      :`<div class="small">${G.choosing?"おねがいをえらんでね":"じゅんびの季節（おねがいなし）"}</div>`}</div>
-   <div class="panel"><div class="small" style="margin-bottom:4px">お庭（${G.garden.length}/${GARDEN}）</div>
+     <span>${L(`得点 <b>${G.score}</b>（いまの旬 ${shun}）`,`Score <b>${G.score}</b> (this season ${shun})`)}</span><span>${L("よつばの葉","Leaves")} <b>${G.leaves}</b></span><span>${L("山札","Deck")} ${G.deck.length}</span></div>
+   <div class="panel ${wishOk?"ok":""}" id="wish">${G.wish?`<div class="small">${L(`${s}のおねがい`,`${W(s)} Wish`)}</div>
+      <div class="nm">${wn(G.wish)}</div><div>${wt(G.wish)}</div><div class="small">${wishOk?L("✅ いまかなってる！季節のおわりまでこのままなら葉っぱ1枚","✅ It's true now! Keep it until the season ends to get 1 leaf"):L("まだかなってないよ","Not yet")}</div>`
+      :`<div class="small">${G.choosing?L("おねがいをえらんでね","Choose a Wish"):L("じゅんびの季節（おねがいなし）","A season to prepare (no Wish)")}</div>`}</div>
+   <div class="panel"><div class="small" style="margin-bottom:4px">${L("お庭","Garden")} (${G.garden.length}/${GARDEN})</div>
      <div id="garden">${Array.from({length:GARDEN},(_,i)=>{const c=G.garden[i]; if(!c) return `<div class="slot">・</div>`;
         let cls = c.season===s?"":""; if(pick&&pick.from.includes(c)) cls = pick.sel.includes(c)?"sel":"can"; else if(pick) cls="dim";
         return cardHTML(c,{badge:true,cls});}).join("")}</div></div>
    <div id="hint">${pick?pick.msg:hintText()}</div>
-   <div class="panel"><div class="small" style="margin-bottom:4px">手札（${G.hand.length}）</div>
+   <div class="panel"><div class="small" style="margin-bottom:4px">${L("手札","Hand")} (${G.hand.length})</div>
      <div id="hand">${G.hand.map(c=>{let cls=""; if(pick&&pick.from.includes(c)) cls=pick.sel.includes(c)?"sel":"can"; else if(pick) cls="dim";
-        return cardHTML(c,{badge:true,cls});}).join("")||'<span class="small">なし</span>'}</div></div>
-   <details class="panel"><summary class="small">ログ</summary><div id="log">${G.log.slice(0,60).join("<br>")}</div></details>`;
+        return cardHTML(c,{badge:true,cls});}).join("")||`<span class="small">${L("なし","None")}</span>`}</div></div>
+   <details class="panel"><summary class="small">${L("ログ","Log")}</summary><div id="log">${G.log.slice(0,60).join("<br>")}</div></details>`;
   // ボタン
   const bar = document.getElementById("bar"); bar.style.display="flex";
   if(pick){
-    bar.innerHTML = `${pick.cancel?'<button id="pcancel">やめる</button>':""}<button class="main" id="pok" ${pick.sel.length===pick.n?"":"disabled"}>けってい（${pick.sel.length}/${pick.n}）</button>`;
+    bar.innerHTML = `${pick.cancel?`<button id="pcancel">${L("やめる","Cancel")}</button>`:""}<button class="main" id="pok" ${pick.sel.length===pick.n?"":"disabled"}>${L("けってい","OK")} (${pick.sel.length}/${pick.n})</button>`;
     document.getElementById("pok").onclick = ()=>{ const cb=pick.cb, sel=pick.sel; UI.pick=null; cb(sel); };
     if(pick.cancel) document.getElementById("pcancel").onclick = ()=>{ UI.pick=null; render(); };
   } else {
-    bar.innerHTML = `<button id="rules">あそびかた</button><button class="main" id="end">番をおわる</button>`;
+    bar.innerHTML = `<button id="rules">${L("あそびかた","How to play")}</button><button class="main" id="end">${L("番をおわる","End turn")}</button>`;
     document.getElementById("end").onclick = endTurn;
     document.getElementById("rules").onclick = showRules;
   }
@@ -466,6 +514,7 @@ function render(){
   });
 }
 function hintText(){
+  if(LANG==="en") return `Turn ${G.turn}: ${canPlayMate()?"you can play a friend":"friend played"} / ${canUseTool()?"you can use a Tool or Event":"Tool or Event used"}. Tap a card`;
   const m = canPlayMate()?"なかまを出せる":"なかまは出した", t = canUseTool()?"どうぐ・できごとを使える":"どうぐは使った";
   return `${G.turn}回目の番：${m}／${t}。カードをタップしてね`;
 }
@@ -475,7 +524,7 @@ function pickFrom(from, n, msg, cb, mustChoose, listMode){
     let sel=[];
     const draw_ = ()=>{
       showModal(`<p>${msg}</p><div class="list">${from.map(c=>cardHTML(c,{cls:sel.includes(c)?"sel":""})).join("")}</div>
-        <div class="row" style="justify-content:center">${mustChoose?"":'<button id="lc">やめる</button>'}<button class="main" id="lo" ${sel.length===n?"":"disabled"}>けってい</button></div>`);
+        <div class="row" style="justify-content:center">${mustChoose?"":`<button id="lc">${L("やめる","Cancel")}</button>`}<button class="main" id="lo" ${sel.length===n?"":"disabled"}>${L("けってい","OK")}</button></div>`);
       document.querySelectorAll("#mbox .list .card").forEach(el=>el.onclick=()=>{ const c=from.find(x=>String(x.id)===el.dataset.id);
         if(sel.includes(c)) sel=sel.filter(x=>x!==c); else { if(sel.length>=n) sel.shift(); sel.push(c);} draw_(); });
       document.getElementById("lo").onclick=()=>{ closeModal(); cb(sel); };
@@ -490,25 +539,35 @@ function showCard(c, back){
   // back: とじたあとにもどるまど（おねがいをえらんでいるとき）。このあいだはカードを出せない
   const inHand = !back && !!G && G.hand.includes(c);
   let btn = "";
-  if(inHand && isMate(c)) btn = `<button class="main" id="act" ${canPlayMate()?"":"disabled"}>庭に出す</button>`;
-  else if(inHand) btn = `<button class="main" id="act" ${canUseTool()?"":"disabled"}>使う</button>`;
-  const info = isMate(c) ? `${c.season}・${c.kind}／どんぐり${c.acorn}／ハート${c.power}${c.mark?`（しるし＋${c.mark}）`:""}` : `${c.season}・${c.kind}`;
-  showModal(`<div class="big">${cardHTML({...c,id:""})}</div><div>${info}</div><p style="white-space:pre-line">${c.text||""}</p>
-    <div class="row" style="justify-content:center">${btn}<button id="mclose">とじる</button></div>`);
+  if(inHand && isMate(c)) btn = `<button class="main" id="act" ${canPlayMate()?"":"disabled"}>${L("庭に出す","Play to garden")}</button>`;
+  else if(inHand) btn = `<button class="main" id="act" ${canUseTool()?"":"disabled"}>${L("使う","Use")}</button>`;
+  const info = isMate(c) ? L(`${c.season}・${c.kind}／どんぐり${c.acorn}／ハート${c.power}${c.mark?`（しるし＋${c.mark}）`:""}`,
+      `${W(c.season)} ${W(c.kind)} / ${c.acorn==="金"?"Gold acorn":pl(+c.acorn,"acorn")} / ${pl(c.power,"heart")}${c.mark?` (+${c.mark} added)`:""}`) : L(`${c.season}・${c.kind}`,`${W(c.season)} ${W(c.kind)}`);
+  showModal(`<div class="big">${cardHTML({...c,id:""})}</div><div>${info}</div><p style="white-space:pre-line">${ct(c)||""}</p>
+    <div class="row" style="justify-content:center">${btn}<button id="mclose">${L("とじる","Close")}</button></div>${LANG==="en"&&!TUT&&c.gl&&c.gl.length?`<div class="gloss">${c.gl.map(glossLine).join("")}</div>`:""}`);
   document.getElementById("mclose").onclick = back || closeModal;
   const a = document.getElementById("act");
   if(a) a.onclick = ()=>{ closeModal(); isMate(c) ? playMate(c) : useTool(c); };
 }
+// 英語版だけ: 日本語のまま残した言葉の意味
+const glossLine = k => `<div><b>${k[0].toUpperCase()+k.slice(1)}</b>: ${GLOSSARY[k]}</div>`;
+function showGlossary(){
+  showModal(`<h2>Glossary</h2><p class="small">Many cards keep their Japanese words. Here is what they mean. You can also see them when you tap a card.</p>
+    <div class="gloss">${Object.keys(GLOSSARY).map(glossLine).join("")}</div><button class="main" id="mclose" style="position:sticky;bottom:0">Close</button>`);
+  document.getElementById("mbox").scrollTop = 0;
+  document.getElementById("mclose").onclick = closeModal;
+}
 function showRules(){
   const sec = (h,t) => `<p style="margin:10px 0"><b>${h}</b><br>${t}</p>`;
-  showModal(`<h2>あそびかた</h2><div style="text-align:left;font-size:14px;line-height:1.7">
-   ${sec("🍀 めざすこと","はる→なつ→あき→ふゆ→はるの1年で、よつばの葉を4枚あつめたらクリア！")}
-   ${sec("🃏 番（1つの季節に3回）","はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。")}
-   ${sec("🌸 季節のおわり","おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。")}
-   ${sec("⭐ 1年のおわり","旬ポイント＋お庭のみんなのハートが得点。4つの季節のなかまがそろっていたら＋5点。")}
-   ${sec("🎚 むずかしさ","やさしい：おねがいを2つから選べる<br>ふつう：おねがいは1つ<br>むずかしめ：さいしょのはるはおねがいなし。のこり4つを全部かなえる")}
-   ${sec("🎁 パック",`遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。<br>当てたカードで、じぶんのデッキが組めるよ。`)}</div>
-   <div class="row" style="justify-content:center">${G?"":'<button id="rtut">チュートリアルをやる</button>'}<button class="main" id="mclose">とじる</button></div>`);
+  showModal(`<h2>${L("あそびかた","How to Play")}</h2><div style="text-align:left;font-size:14px;line-height:1.7">
+   ${sec(L("🍀 めざすこと","🍀 Goal"),L("はる→なつ→あき→ふゆ→はるの1年で、よつばの葉を4枚あつめたらクリア！","Play one year: Spring, Summer, Autumn, Winter, and Spring again. Collect 4 clover leaves to win!"))}
+   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and you can keep 7 cards in hand."))}
+   ${sec(L("🌸 季節のおわり","🌸 End of the season"),L("おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。","If the Wish has come true, you get 1 <b>clover leaf</b>.<br>Hearts of friends from the current season become <b>Season Points</b>. Friends stay in the garden for the next season."))}
+   ${sec(L("⭐ 1年のおわり","⭐ End of the year"),L("旬ポイント＋お庭のみんなのハートが得点。4つの季節のなかまがそろっていたら＋5点。","Your score is your Season Points plus all hearts in the garden. Get +5 if you have friends from all 4 seasons."))}
+   ${sec(L("🎚 むずかしさ","🎚 Difficulty"),L("やさしい：おねがいを2つから選べる<br>ふつう：おねがいは1つ<br>むずかしめ：さいしょのはるはおねがいなし。のこり4つを全部かなえる","Easy: choose 1 of 2 Wishes each season<br>Normal: you get 1 Wish each season<br>Hard: no Wish in the first Spring, so all 4 others must come true"))}
+   ${sec(L("🎁 パック","🎁 Packs"),L(`遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。<br>当てたカードで、じぶんのデッキが組めるよ。`,
+     `Finish a year to get ${REWARD.play}. Clearing gives +${REWARD.clear}, clearing with 3 stars another +${REWARD.star3}, and clearing on Hard another +${REWARD.hard}.<br>Build your own decks with the cards you find.`))}</div>
+   <div class="row" style="justify-content:center">${G?"":`<button id="rtut">${L("チュートリアルをやる","Play the tutorial")}</button>`}<button class="main" id="mclose">${L("とじる","Close")}</button></div>`);
   document.getElementById("mclose").onclick = closeModal;
   if(!G) document.getElementById("rtut").onclick = startTut;
 }
@@ -519,31 +578,50 @@ function toast(t){ const h=document.getElementById("hint"); if(h){ h.textContent
 
 // ================= チュートリアル =================
 // さいしょのはる（番3回）だけを、決まった手札で遊ぶ。案内役はさくらうさぎ。
-// say: せりふ／at: 光らせるところ（next がなければ、そこだけ押せる）／next: 「つぎへ」で進む／ok: できたら次へ
+// say・en: せりふ（日本語・英語）／at: 光らせるところ（next がなければ、そこだけ押せる）／next: 「つぎへ」で進む／ok: できたら次へ
 let TUT = null;
 const inGarden = n => G.garden.some(c=>c.name===n);
 const handAt = n => `#hand .card[data-name="${n}"]`;
 const modalOn = () => document.getElementById("modal").classList.contains("on");
 const TUT_STEPS = [
- {say:"こんにちは、さくらうさぎだよ！<br>はるのお庭で、いっしょに遊びかたをおぼえよう。", next:1},
- {say:"これが<b>おねがい</b>。季節のおわりにかなっていると、<b>よつばの葉</b>がもらえるよ。<br>こんどは「はるのなかまが2人」だね。", at:"#wish", next:1},
- {say:"下にならんでいるのが手札。<br>まずは、わたしをタップしてみて！", at:handAt("さくらうさぎ"), ok:modalOn},
- {say:"「庭に出す」をおしてね。", at:"#act", ok:()=>inGarden("さくらうさぎ")},
- {say:"お庭に出られた！ ♥の数が、わたしのハートだよ。<br>なかまを出せるのは、1回の番に<b>1人</b>だけ。", at:"#garden", next:1},
- {say:"この番はここまで。<br>「番をおわる」をおすと、つぎの番になって1枚引けるよ。", at:"#end", ok:()=>G.turn===2},
- {say:"もう1人、はるのなかまがほしいな。<br><b>じょうろ</b>を使ってみよう！", at:handAt("じょうろ"), ok:modalOn},
- {say:"どうぐは、はるのなかまを山札からさがしてくれるよ。「使う」をおしてね。", at:"#act", ok:()=>G.toolPlayed===1},
- {say:"つくしもぐらが来てくれた！<br>お庭によんであげて。", at:handAt("つくしもぐら"), ok:modalOn},
- {say:"「庭に出す」をおしてね。", at:"#act", ok:()=>inGarden("つくしもぐら")},
- {say:"やった、<b>おねがいがかなってる</b>！<br>季節のおわりまで、このままにしておこうね。", at:"#wish", next:1},
- {say:"どうぐとできごとは、1回の番に<b>1枚</b>まで。<br>この番もおわりにしよう。", at:"#end", ok:()=>G.turn===3},
- {say:"さいごの番だよ。できごとの<b>お花見</b>を使って、みんなを元気にしよう！", at:handAt("お花見"), ok:modalOn},
- {say:"はるのなかま全員のハートが＋1になるよ。「使う」をおしてね。", at:"#act", ok:()=>G.toolPlayed===1},
- {say:"ハートがふえた！<br>はるのなかまのハートは、季節のおわりに点になるよ。", at:"#garden", next:1},
- {say:"つぎはなつだから、<b>ひまわりかえる</b>も今のうちによんでおこう。お庭のみんなは、つぎの季節ものこるんだ。", at:handAt("ひまわりかえる"), ok:modalOn},
- {say:"「庭に出す」をおしてね。", at:"#act", ok:()=>inGarden("ひまわりかえる")},
- {say:"番を3回したら、季節のおわり。<br>どうなるかな？", at:"#end", ok:modalOn},
- {say:"はるのなかまのハートが<b>旬ポイント</b>になって、<b>よつばの葉</b>ももらえたよ！", at:"#mnext", ok:()=>!modalOn()},
+ {say:"こんにちは、さくらうさぎだよ！<br>はるのお庭で、いっしょに遊びかたをおぼえよう。",
+  en:"Hi, I'm Sakura Bunny!<br>Let's learn how to play together in the spring garden.", next:1},
+ {say:"これが<b>おねがい</b>。季節のおわりにかなっていると、<b>よつばの葉</b>がもらえるよ。<br>こんどは「はるのなかまが2人」だね。",
+  en:"This is a <b>Wish</b>. If it has come true when the season ends, you get a <b>clover leaf</b>.<br>This one asks for 2 Spring friends.", at:"#wish", next:1},
+ {say:"下にならんでいるのが手札。<br>まずは、わたしをタップしてみて！",
+  en:"The cards at the bottom are your hand.<br>First, try tapping me!", at:handAt("さくらうさぎ"), ok:modalOn},
+ {say:"「庭に出す」をおしてね。",
+  en:"Tap \"Play to garden.\"", at:"#act", ok:()=>inGarden("さくらうさぎ")},
+ {say:"お庭に出られた！ ♥の数が、わたしのハートだよ。<br>なかまを出せるのは、1回の番に<b>1人</b>だけ。",
+  en:"I'm in the garden! The number next to ♥ is how many hearts I have.<br>You can play only <b>1 friend</b> each turn.", at:"#garden", next:1},
+ {say:"この番はここまで。<br>「番をおわる」をおすと、つぎの番になって1枚引けるよ。",
+  en:"That's all for this turn.<br>Tap \"End turn\" to start the next one and draw a card.", at:"#end", ok:()=>G.turn===2},
+ {say:"もう1人、はるのなかまがほしいな。<br><b>じょうろ</b>を使ってみよう！",
+  en:"I'd love one more Spring friend.<br>Let's use the <b>Watering Can</b>!", at:handAt("じょうろ"), ok:modalOn},
+ {say:"どうぐは、はるのなかまを山札からさがしてくれるよ。「使う」をおしてね。",
+  en:"This Tool finds a Spring friend in your deck. Tap \"Use.\"", at:"#act", ok:()=>G.toolPlayed===1},
+ {say:"つくしもぐらが来てくれた！<br>お庭によんであげて。",
+  en:"Tsukushi Mole is here!<br>Invite the mole to the garden.", at:handAt("つくしもぐら"), ok:modalOn},
+ {say:"「庭に出す」をおしてね。",
+  en:"Tap \"Play to garden.\"", at:"#act", ok:()=>inGarden("つくしもぐら")},
+ {say:"やった、<b>おねがいがかなってる</b>！<br>季節のおわりまで、このままにしておこうね。",
+  en:"Yay, the <b>Wish is true now</b>!<br>Let's keep it that way until the season ends.", at:"#wish", next:1},
+ {say:"どうぐとできごとは、1回の番に<b>1枚</b>まで。<br>この番もおわりにしよう。",
+  en:"You can use only <b>1 Tool or Event</b> each turn.<br>Let's end this turn, too.", at:"#end", ok:()=>G.turn===3},
+ {say:"さいごの番だよ。できごとの<b>お花見</b>を使って、みんなを元気にしよう！",
+  en:"It's the last turn. Let's cheer everyone up with <b>Hanami</b>, a picnic under the cherry blossoms!", at:handAt("お花見"), ok:modalOn},
+ {say:"はるのなかま全員のハートが＋1になるよ。「使う」をおしてね。",
+  en:"All Spring friends get +1 heart. Tap \"Use.\"", at:"#act", ok:()=>G.toolPlayed===1},
+ {say:"ハートがふえた！<br>はるのなかまのハートは、季節のおわりに点になるよ。",
+  en:"More hearts!<br>Hearts of Spring friends become points at the end of the season.", at:"#garden", next:1},
+ {say:"つぎはなつだから、<b>ひまわりかえる</b>も今のうちによんでおこう。お庭のみんなは、つぎの季節ものこるんだ。",
+  en:"Summer is next, so let's invite <b>Sunflower Frog</b> now. Everyone in the garden stays for the next season.", at:handAt("ひまわりかえる"), ok:modalOn},
+ {say:"「庭に出す」をおしてね。",
+  en:"Tap \"Play to garden.\"", at:"#act", ok:()=>inGarden("ひまわりかえる")},
+ {say:"番を3回したら、季節のおわり。<br>どうなるかな？",
+  en:"After 3 turns, the season ends.<br>Let's see what happens!", at:"#end", ok:modalOn},
+ {say:"はるのなかまのハートが<b>旬ポイント</b>になって、<b>よつばの葉</b>ももらえたよ！",
+  en:"The hearts of your Spring friends became <b>Season Points</b>, and you got a <b>clover leaf</b>, too!", at:"#mnext", ok:()=>!modalOn()},
 ];
 function startTut(){
   closeModal(); UI.pick = null; UI.screen = "tut";
@@ -568,8 +646,8 @@ function stopTut(){
 function drawCoach(){
   document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));
   const st = TUT_STEPS[TUT.i], co = document.getElementById("coach");
-  co.innerHTML = `<div class="face"></div><div class="say">${st.say}
-    <div class="btns"><button class="skip" id="tskip">やめる</button>${st.next?'<button class="main nx" id="tnext">つぎへ</button>':""}</div></div>`;
+  co.innerHTML = `<div class="face"></div><div class="say">${L(st.say,st.en)}
+    <div class="btns"><button class="skip" id="tskip">${L("やめる","Quit")}</button>${st.next?`<button class="main nx" id="tnext">${L("つぎへ","Next")}</button>`:""}</div></div>`;
   co.classList.add("on");
   document.getElementById("tskip").onclick = ()=>{ stopTut(); renderTitle(); };
   if(st.next) document.getElementById("tnext").onclick = ()=>{ TUT.i++; drawCoach(); };
@@ -601,11 +679,11 @@ function endTut(){
   const z = loadZ(), first = !z.gift;
   if(first){ z.gift = true; z.tickets += GIFT; saveZ(z); }
   renderTitle();
-  showModal(`<h2>🌸 チュートリアル おわり！</h2>
-    <p style="line-height:1.8">これを、はる→なつ→あき→ふゆ→はるの<b>5つの季節</b>でくりかえすよ。<br>よつばの葉を<b>4枚</b>あつめたらクリア！</p>
-    ${first?`<div class="giftbox">🎁 がんばったごほうびに<br>パックを <b>${GIFT}つ</b> もらったよ！</div>`:""}
-    <div class="row" style="justify-content:center">${first?'<button id="tplay">あそぶ</button><button class="main" id="tpack">パックをひらく</button>'
-      :'<button id="mclose">とじる</button><button class="main" id="tplay">あそぶ</button>'}</div>`);
+  showModal(`<h2>🌸 ${L("チュートリアル おわり！","Tutorial Complete!")}</h2>
+    <p style="line-height:1.8">${L("これを、はる→なつ→あき→ふゆ→はるの<b>5つの季節</b>でくりかえすよ。<br>よつばの葉を<b>4枚</b>あつめたらクリア！","A full game has <b>5 seasons</b>: Spring, Summer, Autumn, Winter, and Spring again.<br>Collect <b>4 clover leaves</b> to win!")}</p>
+    ${first?`<div class="giftbox">🎁 ${L(`がんばったごほうびに<br>パックを <b>${GIFT}つ</b> もらったよ！`,`Great job!<br>You got <b>${GIFT} packs</b>!`)}</div>`:""}
+    <div class="row" style="justify-content:center">${first?`<button id="tplay">${L("あそぶ","Play")}</button><button class="main" id="tpack">${L("パックをひらく","Open packs")}</button>`
+      :`<button id="mclose">${L("とじる","Close")}</button><button class="main" id="tplay">${L("あそぶ","Play")}</button>`}</div>`);
   const $ = id => document.getElementById(id);
   $("tplay").onclick = ()=>{ closeModal(); renderDecks(); };
   if($("tpack")) $("tpack").onclick = ()=>{ closeModal(); renderPack(); };
@@ -654,7 +732,7 @@ function saveDecks(ds){ DMEM = ds; try{ localStorage.setItem(DKEY, JSON.stringif
 function renderDecks(){
   G = null; UI.screen = "decks";
   document.getElementById("bar").style.display="none";
-  const ds = loadDecks(), z = loadZ();
+  const ds = loadDecks(), z = loadZ(), nOwn = CARDS.filter(c=>z.got[c.name]).length;
   const lackOf = (d,t) => t==="m" ? lacking(d.cards,z).length : 0;
   let sel = UI.dsel || {t:"s", i:0};
   if(sel.t==="m" && !ds[sel.i]) sel = {t:"s", i:0};
@@ -662,46 +740,49 @@ function renderDecks(){
   const cur = sel.t==="s" ? STARTER_LIST[sel.i] : ds[sel.i];
   const lack = lackOf(cur, sel.t), ok = deckOk(cur.cards) && !lack;
   const tile = (d,t,i) => `<div class="tile ${sel.t===t&&sel.i===i?"on":""}" data-t="${t}" data-i="${i}">
-      <div class="nm">${esc(d.name)}</div>${d.cards.length?cardHTML({...faceOf(d.cards),id:""}):""}${mixHTML(d.cards)}
-      ${deckOk(d.cards)?"":`<div class="wip">つくりかけ ${d.cards.length}/${DECK_SIZE}</div>`}
-      ${lackOf(d,t)?`<div class="wip">まだ持ってない ${lackOf(d,t)}まい</div>`:""}</div>`;
+      <div class="nm">${esc(dname(d.name))}</div>${d.cards.length?cardHTML({...faceOf(d.cards),id:""}):""}${mixHTML(d.cards)}
+      ${deckOk(d.cards)?"":`<div class="wip">${L("つくりかけ","Unfinished")} ${d.cards.length}/${DECK_SIZE}</div>`}
+      ${lackOf(d,t)?`<div class="wip">${L(`まだ持ってない ${lackOf(d,t)}まい`,`Missing ${lackOf(d,t)}`)}</div>`:""}</div>`;
   const app = document.getElementById("app");
-  app.innerHTML = `<h1>🃏 デッキをえらぶ</h1>
-   <div class="panel"><b>おすすめデッキ</b><span class="small">　カードを持っていなくても遊べるよ</span>
+  app.innerHTML = `<h1>🃏 ${L("デッキをえらぶ","Choose a Deck")}</h1>
+   <div class="panel"><b>${L("おすすめデッキ","Starter decks")}</b><span class="small">　${L("カードを持っていなくても遊べるよ","Play these even without owning the cards")}</span>
      <div class="dk">${STARTER_LIST.map((d,i)=>tile(d,"s",i)).join("")}</div></div>
-   <div class="panel"><b>じぶんのデッキ</b><span class="small">　${DECK_SIZE}まい・ようせいは${YOUSEI_MAX}まいまで・同じカードは1まいずつ<br>パックで当てたカードで組めるよ（いま ${CARDS.filter(c=>z.got[c.name]).length}/${CARDS.length}しゅるい）</span>
-     <div class="dk">${ds.map((d,i)=>d?tile(d,"m",i):`<div class="tile empty" data-new="${i}"><b style="font-size:24px">＋</b>つくる</div>`).join("")}</div></div>
-   <div class="panel"><b>${esc(cur.name)}</b>　<span class="small">${cur.cards.length}まい（タップで大きく見る）</span>
+   <div class="panel"><b>${L("じぶんのデッキ","My decks")}</b><span class="small">　${L(`${DECK_SIZE}まい・ようせいは${YOUSEI_MAX}まいまで・同じカードは1まいずつ<br>パックで当てたカードで組めるよ（いま ${nOwn}/${CARDS.length}しゅるい）`,`${DECK_SIZE} cards, up to ${YOUSEI_MAX} Fairies, 1 copy of each card<br>Built from cards you found in packs (you have ${nOwn}/${CARDS.length})`)}</span>
+     <div class="dk">${ds.map((d,i)=>d?tile(d,"m",i):`<div class="tile empty" data-new="${i}"><b style="font-size:24px">＋</b>${L("つくる","New")}</div>`).join("")}</div></div>
+   <div class="panel"><b>${esc(dname(cur.name))}</b>　<span class="small">${L(`${cur.cards.length}まい（タップで大きく見る）`,`${pl(cur.cards.length,"card")} (tap to see larger)`)}</span>
      <div class="dlist">${cur.cards.map(n=>`<div class="cell" data-name="${n}">${cardHTML({...BY[n],id:""})}</div>`).join("")}</div>
      <div class="row" style="justify-content:center">${sel.t==="s"
-        ? `<button id="dcopy">コピーして じぶんのデッキをつくる</button>`
-        : `<button id="dedit">なおす</button><button id="ddel">けす</button>`}</div></div>
-   <div class="panel"><b>このデッキであそぶ</b>
-     ${ok?"":`<p class="small" style="color:#c0563b">${lack?`まだ持っていないカードが${lack}まいあるよ。パックで当てるか、「なおす」で入れかえてね`
-        :`まだ${DECK_SIZE}まいになってないよ（${cur.cards.length}/${DECK_SIZE}）。「なおす」で足してね`}</p>`}
-     <div class="row" style="margin-top:6px"><button class="main" id="easy" ${ok?"":"disabled"}>やさしい</button>
-       <button id="normal" ${ok?"":"disabled"}>ふつう</button><button id="hard" ${ok?"":"disabled"}>むずかしめ</button></div>
-     <p class="small">どのモードも、おねがいを4つかなえたらクリア。<br>
+        ? `<button id="dcopy">${L("コピーして じぶんのデッキをつくる","Copy to a new deck")}</button>`
+        : `<button id="dedit">${L("なおす","Edit")}</button><button id="ddel">${L("けす","Delete")}</button>`}</div></div>
+   <div class="panel"><b>${L("このデッキであそぶ","Play with this deck")}</b>
+     ${ok?"":`<p class="small" style="color:#c0563b">${lack?L(`まだ持っていないカードが${lack}まいあるよ。パックで当てるか、「なおす」で入れかえてね`,`You don't have ${pl(lack,"card")} in this deck yet. Find them in packs, or tap Edit to swap them`)
+        :L(`まだ${DECK_SIZE}まいになってないよ（${cur.cards.length}/${DECK_SIZE}）。「なおす」で足してね`,`This deck needs ${DECK_SIZE} cards (${cur.cards.length}/${DECK_SIZE}). Tap Edit to add more`)}</p>`}
+     <div class="row" style="margin-top:6px"><button class="main" id="easy" ${ok?"":"disabled"}>${lv("easy")}</button>
+       <button id="normal" ${ok?"":"disabled"}>${lv("normal")}</button><button id="hard" ${ok?"":"disabled"}>${lv("hard")}</button></div>
+     <p class="small">${L(`どのモードも、おねがいを4つかなえたらクリア。<br>
        やさしい：季節のはじめに、おねがいを2つから選べる（5つのうち4つ）<br>
        ふつう：おねがいは1つ（5つのうち4つ）<br>
-       むずかしめ：さいしょのはるは「じゅんび」でおねがいなし（4つ全部）</p></div>
-   <div class="row" style="justify-content:center"><button id="dback">もどる</button></div>`;
+       むずかしめ：さいしょのはるは「じゅんび」でおねがいなし（4つ全部）`,`In every mode, make 4 Wishes come true to win.<br>
+       Easy: choose 1 of 2 Wishes each season (4 of 5 needed)<br>
+       Normal: 1 Wish each season (4 of 5 needed)<br>
+       Hard: no Wish in the first Spring (all 4 needed)`)}</p></div>
+   <div class="row" style="justify-content:center"><button id="dback">${L("もどる","Back")}</button></div>`;
   app.querySelectorAll(".tile[data-t]").forEach(el=>el.onclick=()=>{ UI.dsel = {t:el.dataset.t, i:+el.dataset.i}; renderDecks(); });
   app.querySelectorAll(".tile[data-new]").forEach(el=>el.onclick=()=>renderBuilder(+el.dataset.new, [], `じぶんのデッキ${+el.dataset.new+1}`));
   app.querySelectorAll(".dlist .cell").forEach(el=>el.onclick=()=>showCard(BY[el.dataset.name]));
   const $ = id => document.getElementById(id);
   if($("dcopy")) $("dcopy").onclick = ()=>{
     const slot = ds.findIndex(d=>!d);
-    if(slot<0){ showModal(`<p>じぶんのデッキは${SLOTS}つまでだよ。<br>どれかを「けす」してから、もういちどためしてね。</p><button id="mclose">とじる</button>`);
+    if(slot<0){ showModal(`<p>${L(`じぶんのデッキは${SLOTS}つまでだよ。<br>どれかを「けす」してから、もういちどためしてね。`,`You can keep up to ${SLOTS} decks.<br>Delete one, then try again.`)}</p><button id="mclose">${L("とじる","Close")}</button>`);
       $("mclose").onclick = closeModal; return; }
     const have = cur.cards.filter(n=>z.got[n]), miss = cur.cards.length - have.length;
     renderBuilder(slot, have, `じぶんのデッキ${slot+1}`);
-    if(miss){ UI.b.msg = `持っているカードだけコピーしたよ（あと${miss}まい）`; UI.b.dirty = true; drawBuilder(); }
+    if(miss){ UI.b.msg = L(`持っているカードだけコピーしたよ（あと${miss}まい）`,`Copied only the cards you have (${miss} more to add)`); UI.b.dirty = true; drawBuilder(); }
   };
   if($("dedit")) $("dedit").onclick = ()=>renderBuilder(sel.i, cur.cards.slice(), cur.name);
   if($("ddel")) $("ddel").onclick = ()=>{
-    showModal(`<p>「${esc(cur.name)}」をけす？<br><span class="small">もとにはもどせないよ</span></p>
-      <div class="row" style="justify-content:center"><button id="mno">やめる</button><button class="main" id="myes">けす</button></div>`);
+    showModal(`<p>${L(`「${esc(dname(cur.name))}」をけす？`,`Delete "${esc(dname(cur.name))}"?`)}<br><span class="small">${L("もとにはもどせないよ","This can't be undone")}</span></p>
+      <div class="row" style="justify-content:center"><button id="mno">${L("やめる","Cancel")}</button><button class="main" id="myes">${L("けす","Delete")}</button></div>`);
     $("mno").onclick = closeModal;
     $("myes").onclick = ()=>{ ds[sel.i] = null; saveDecks(ds); UI.dsel = {t:"s", i:0}; closeModal(); renderDecks(); };
   };
@@ -723,26 +804,26 @@ function drawBuilder(){
   const got = loadZ().got;
   const list = POOL.filter(c=> got[c.name] || b.cards.includes(c.name)).filter(c=> b.tab==="すべて" || (b.tab==="デッキ" ? b.cards.includes(c.name) : kindKey(c)===b.tab));
   const tabs = ["すべて", ...KIND_ORDER, "デッキ"].map(t=>{
-    const label = t==="すべて" ? "すべて" : t==="デッキ" ? `入れたカード（${n}）` : `${emo(t)}${t}`;
+    const label = t==="すべて" ? L("すべて","All") : t==="デッキ" ? `${L("入れたカード","In deck")} (${n})` : `${emo(t)}${W(t)}`;
     return `<button class="${b.tab===t?"on":""}" data-tab="${t}">${label}</button>`; }).join("");
   const app = document.getElementById("app");
   app.innerHTML = `<div id="bhead">
      <div class="row" style="justify-content:space-between">
-       <div class="cnt"><b class="${n===DECK_SIZE?"ok":""}">${n} / ${DECK_SIZE}まい</b>　🧚${y}/${YOUSEI_MAX}</div>
-       <div class="row"><button id="bcancel">やめる</button><button class="main" id="bsave">ほぞん</button></div></div>
-     <div class="row small" style="margin-top:4px">名前：<b>${esc(b.name)}</b><button id="brename" style="padding:3px 10px;font-size:12px">かえる</button>${mixHTML(b.cards)}</div>
+       <div class="cnt"><b class="${n===DECK_SIZE?"ok":""}">${n} / ${DECK_SIZE}${L("まい","")}</b>　🧚${y}/${YOUSEI_MAX}</div>
+       <div class="row"><button id="bcancel">${L("やめる","Cancel")}</button><button class="main" id="bsave">${L("ほぞん","Save")}</button></div></div>
+     <div class="row small" style="margin-top:4px">${L("名前：","Name: ")}<b>${esc(dname(b.name))}</b><button id="brename" style="padding:3px 10px;font-size:12px">${L("かえる","Rename")}</button>${mixHTML(b.cards)}</div>
      <div class="tabs">${tabs}</div>
-     <div id="bmsg" class="small" style="min-height:1.4em;margin-top:4px;${b.msg?"color:#c0563b;opacity:1":""}">${b.msg||"タップで入れる・はずす（i で大きく見る）"}</div></div>
+     <div id="bmsg" class="small" style="min-height:1.4em;margin-top:4px;${b.msg?"color:#c0563b;opacity:1":""}">${b.msg||L("タップで入れる・はずす（i で大きく見る）","Tap to add or remove (i to see larger)")}</div></div>
    <div class="pool">${list.map(c=>{ const on = b.cards.includes(c.name);
-      return `<div class="cell" data-name="${c.name}">${cardHTML({...c,id:""},{cls:on?"sel":(n>=DECK_SIZE?"off":"")})}<div class="info" data-info="${c.name}">i</div>${got[c.name]?"":'<div class="nohave">持ってない</div>'}</div>`;}).join("")
-      || `<p class="small" style="grid-column:1/-1">${b.tab==="デッキ"?"まだカードが入ってないよ":"まだ持っていないよ。パックで当ててね"}</p>`}</div>`;
+      return `<div class="cell" data-name="${c.name}">${cardHTML({...c,id:""},{cls:on?"sel":(n>=DECK_SIZE?"off":"")})}<div class="info" data-info="${c.name}">i</div>${got[c.name]?"":`<div class="nohave">${L("持ってない","Not owned")}</div>`}</div>`;}).join("")
+      || `<p class="small" style="grid-column:1/-1">${b.tab==="デッキ"?L("まだカードが入ってないよ","No cards in this deck yet"):L("まだ持っていないよ。パックで当ててね","You don't have any yet. Find them in packs")}</p>`}</div>`;
   window.scrollTo(0, sy);
   app.querySelectorAll(".pool .cell").forEach(el=>el.onclick=()=>{
     const nm = el.dataset.name, c = BY[nm];
     b.msg = "";
     if(b.cards.includes(nm)) b.cards = b.cards.filter(x=>x!==nm);
-    else if(b.cards.length>=DECK_SIZE) b.msg = `もう${DECK_SIZE}まいだよ。入れかえるときは、先にどれかをはずしてね`;
-    else if(c.kind==="ようせい" && y>=YOUSEI_MAX) b.msg = `ようせいは${YOUSEI_MAX}まいまでだよ`;
+    else if(b.cards.length>=DECK_SIZE) b.msg = L(`もう${DECK_SIZE}まいだよ。入れかえるときは、先にどれかをはずしてね`,`You already have ${DECK_SIZE} cards. Remove one first to swap`);
+    else if(c.kind==="ようせい" && y>=YOUSEI_MAX) b.msg = L(`ようせいは${YOUSEI_MAX}まいまでだよ`,`Up to ${YOUSEI_MAX} Fairies per deck`);
     else b.cards.push(nm);
     b.cards.sort((p,q)=>POOL_IDX[p]-POOL_IDX[q]);
     if(!b.msg) b.dirty = true;
@@ -752,7 +833,7 @@ function drawBuilder(){
   app.querySelectorAll(".tabs button").forEach(el=>el.onclick=()=>{ b.tab = el.dataset.tab; b.msg=""; drawBuilder(); });
   const $ = id => document.getElementById(id);
   $("brename").onclick = ()=>{
-    const v = prompt("デッキの名前（16文字まで）", b.name);
+    const v = prompt(L("デッキの名前（16文字まで）","Deck name (up to 16 letters)"), dname(b.name));
     if(v && v.trim()){ b.name = v.trim().slice(0,16); b.dirty = true; drawBuilder(); }
   };
   $("bsave").onclick = ()=>{
@@ -762,8 +843,8 @@ function drawBuilder(){
   };
   $("bcancel").onclick = ()=>{
     if(!b.dirty){ UI.b = null; renderDecks(); return; }
-    showModal(`<p>ほぞんしないで もどる？</p>
-      <div class="row" style="justify-content:center"><button id="mno">つづける</button><button class="main" id="myes">もどる</button></div>`);
+    showModal(`<p>${L("ほぞんしないで もどる？","Leave without saving?")}</p>
+      <div class="row" style="justify-content:center"><button id="mno">${L("つづける","Keep editing")}</button><button class="main" id="myes">${L("もどる","Leave")}</button></div>`);
     $("mno").onclick = closeModal;
     $("myes").onclick = ()=>{ closeModal(); UI.b = null; renderDecks(); };
   };
@@ -772,18 +853,20 @@ function drawBuilder(){
 // ================= パックとずかん =================
 // key: ずかんの記録の中で「ひらいた数」を入れる名前（第1弾は前からの packs のまま）
 const PACKS = [
- {name:"第1弾 ほしまつりの夜", set:1, cls:"", img:"img/pack1.webp", key:"packs"},
- {name:"第2弾 和のお茶会", set:2, cls:"p2", img:"img/pack2.webp", key:"packs2"},
+ {name:"第1弾 ほしまつりの夜", en:"Set 1: Star Festival Night", set:1, cls:"", img:"img/pack1.webp", key:"packs"},
+ {name:"第2弾 和のお茶会", en:"Set 2: A Japanese Tea Party", set:2, cls:"p2", img:"img/pack2.webp", key:"packs2"},
 ];
 PACKS.forEach(p=>{ p.list = POOL.filter(c=>c.set===p.set); });   // その弾のカードぜんぶ（デッキづくりと同じならび）
 // パックは遊ぶともらえる（12/23 決定、sim_reward.py: ふつうで8割集まるまで約15回）
 // チュートリアルをおわると6つ（1回だけ）／遊びきる2／クリア+1／三つ星でクリア+1／むずかしめでクリア+2
 const GIFT = 6, REWARD = {play:2, clear:1, star3:1, hard:2};
+const pname = p => L(p.name, p.en);
 const curPack = () => PACKS[UI.pack||0];
-const packTabs = () => `<div class="ptabs">${PACKS.map((p,i)=>`<button class="${i===(UI.pack||0)?"on":""}" data-p="${i}">${p.name}</button>`).join("")}</div>`;
+const packTabs = () => `<div class="ptabs">${PACKS.map((p,i)=>`<button class="${i===(UI.pack||0)?"on":""}" data-p="${i}">${pname(p)}</button>`).join("")}</div>`;
 const bindTabs = fn => document.querySelectorAll(".ptabs button").forEach(el=>el.onclick=()=>{ UI.pack = +el.dataset.p; fn(); });
 const opened = (z,p) => z[p.key]||0;
-const packInfo = (z,p) => `🎁 のこり <b>${z.tickets}</b>　・　ひらいた ${opened(z,p)}　・　ずかん ${zCount(z,p)}/${p.list.length}`;
+const packInfo = (z,p) => L(`🎁 のこり <b>${z.tickets}</b>　・　ひらいた ${opened(z,p)}　・　ずかん ${zCount(z,p)}/${p.list.length}`,
+  `🎁 Left <b>${z.tickets}</b> &nbsp;·&nbsp; Opened ${opened(z,p)} &nbsp;·&nbsp; Collected ${zCount(z,p)}/${p.list.length}`);
 const tier = c => c.kind==="ようせい" ? "y" : String(c.acorn);   // "1" ふつう "2" ちょっといい "3" キラ "y" ようせい
 function rollPack(){
   // 5枚: どんぐり1 ×3、どんぐり2 ×1、あたり枠 ×1（ようせい 15% / キラ 45% / どんぐり2 40%）
@@ -818,13 +901,13 @@ function renderPack(){
   document.getElementById("bar").style.display="none";
   const z = loadZ();
   const app = document.getElementById("app");
-  app.innerHTML = `<h1>🎁 パックをひらく</h1>${packTabs()}
+  app.innerHTML = `<h1>🎁 ${L("パックをひらく","Open Packs")}</h1>${packTabs()}
    <div class="small" id="pinfo" style="text-align:center">${packInfo(z,curPack())}</div>
    <div id="packstage">
-     <div class="pack ${curPack().cls} ${z.tickets?"":"none"}" id="pack" role="button" aria-label="パックをあける"><div class="top"></div><div class="body"></div><div class="shine"></div></div>
-     <div class="small" id="ptip" style="margin-top:14px">${z.tickets?"タップしてあけてね（5まい入り）":(z.gift?"パックがなくなったよ。あそぶともらえるよ！":`チュートリアルをおわると、パックが${GIFT}つもらえるよ！`)}</div>
+     <div class="pack ${curPack().cls} ${z.tickets?"":"none"}" id="pack" role="button" aria-label="${L("パックをあける","Open the pack")}"><div class="top"></div><div class="body"></div><div class="shine"></div></div>
+     <div class="small" id="ptip" style="margin-top:14px">${z.tickets?L("タップしてあけてね（5まい入り）","Tap to open (5 cards inside)"):(z.gift?L("パックがなくなったよ。あそぶともらえるよ！","No packs left. Play to earn more!"):L(`チュートリアルをおわると、パックが${GIFT}つもらえるよ！`,`Finish the tutorial to get ${GIFT} packs!`))}</div>
    </div>
-   <div class="row" id="prow" style="justify-content:center"><button id="pback">もどる</button><button id="pzk">ずかん</button>${z.tickets?"":`<button class="main" id="pplay">${z.gift?"あそぶ":"チュートリアルをやる"}</button>`}</div>`;
+   <div class="row" id="prow" style="justify-content:center"><button id="pback">${L("もどる","Back")}</button><button id="pzk">${L("ずかん","Collection")}</button>${z.tickets?"":`<button class="main" id="pplay">${z.gift?L("あそぶ","Play"):L("チュートリアルをやる","Play the tutorial")}</button>`}</div>`;
   bindTabs(renderPack);
   document.getElementById("pback").onclick = renderTitle;
   document.getElementById("pzk").onclick = renderZukan;
@@ -847,10 +930,10 @@ function openPack(){
   st.innerHTML = `<div id="pulls">${pulls.map((c,i)=>{
       const t = tier(c), fx = t==="y" ? "gold" : t==="3" ? "kira" : "";
       return `<div class="flip ${fx} ${fx&&i===4?"hint":""}" data-i="${i}"><div class="newtag">NEW!</div><div class="inner">
-        <div class="face back"><img src="img/ura.jpg" alt="うら"></div>
+        <div class="face back"><img src="${cimg("ura")}" alt="${L("うら","Card back")}"></div>
         <div class="face front">${cardHTML({...c,id:""})}</div></div><div class="sparks"></div></div>`;}).join("")}</div>
-     <div class="small" id="ptip" style="margin-top:10px">1まいずつタップしてめくろう</div>
-     <div class="row" id="pafter" style="justify-content:center;margin-top:10px"><button id="pall">ぜんぶめくる</button></div>`;
+     <div class="small" id="ptip" style="margin-top:10px">${L("1まいずつタップしてめくろう","Tap each card to flip it")}</div>
+     <div class="row" id="pafter" style="justify-content:center;margin-top:10px"><button id="pall">${L("ぜんぶめくる","Flip all")}</button></div>`;
   const els = [...st.querySelectorAll(".flip")];
   els.forEach((el,i)=>{
     setTimeout(()=>el.classList.add("in"), 80 + i*110);
@@ -868,9 +951,9 @@ function openPack(){
   document.getElementById("pall").onclick = ()=>{ els.filter(e=>!e.classList.contains("up")).forEach((e,k)=>setTimeout(()=>flip(e), k*180)); };
   function done(){
     const nNew = isNew.filter(Boolean).length;
-    document.getElementById("ptip").textContent = nNew ? `はじめてのカードが ${nNew}まい！ ずかんに入ったよ` : "ずかんに記録したよ（タップで大きく見られるよ）";
-    if(!could && usable(z.got)>=DECK_SIZE) document.getElementById("ptip").innerHTML += "<br><b>🎉 じぶんのデッキが組めるようになったよ！</b>";
-    document.getElementById("pafter").innerHTML = `<button id="pback2">もどる</button><button id="pzk2">ずかん</button><button class="main" id="pmore">${z.tickets?`もう1パック（のこり${z.tickets}）`:"あそんでパックをもらう"}</button>`;
+    document.getElementById("ptip").textContent = nNew ? L(`はじめてのカードが ${nNew}まい！ ずかんに入ったよ`,`${pl(nNew,"new card")}! Added to your collection`) : L("ずかんに記録したよ（タップで大きく見られるよ）","Added to your collection (tap to see larger)");
+    if(!could && usable(z.got)>=DECK_SIZE) document.getElementById("ptip").innerHTML += "<br><b>🎉 "+L("じぶんのデッキが組めるようになったよ！","You can build your own deck now!")+"</b>";
+    document.getElementById("pafter").innerHTML = `<button id="pback2">${L("もどる","Back")}</button><button id="pzk2">${L("ずかん","Collection")}</button><button class="main" id="pmore">${z.tickets?L(`もう1パック（のこり${z.tickets}）`,`Open another (${z.tickets} left)`):L("あそんでパックをもらう","Play to earn packs")}</button>`;
     document.getElementById("pback2").onclick = renderTitle;
     document.getElementById("pzk2").onclick = renderZukan;
     document.getElementById("pmore").onclick = z.tickets ? renderPack : renderDecks;
@@ -892,16 +975,16 @@ function renderZukan(){
   document.getElementById("bar").style.display="none";
   const pk = curPack(), z = loadZ(), n = zCount(z,pk);
   const app = document.getElementById("app");
-  app.innerHTML = `<h1>📖 ずかん</h1>${packTabs()}
-   <div class="panel"><b>${pk.name}</b>　<span class="small">${n} / ${pk.list.length}</span>
+  app.innerHTML = `<h1>📖 ${L("ずかん","Collection")}</h1>${packTabs()}
+   <div class="panel"><b>${pname(pk)}</b>　<span class="small">${n} / ${pk.list.length}</span>
      <div class="meter"><div style="width:${Math.round(n/pk.list.length*100)}%"></div></div>
-     <div class="small">ひらいたパック ${opened(z,pk)}　まだひらいていないパック ${z.tickets}　${n===pk.list.length?"🎉 コンプリート！":""}</div></div>
+     <div class="small">${L("ひらいたパック","Packs opened")} ${opened(z,pk)}　${L("まだひらいていないパック","Unopened packs")} ${z.tickets}　${n===pk.list.length?L("🎉 コンプリート！","🎉 Complete!"):""}</div></div>
    <div class="zk">${pk.list.map(c=>{
       const k = z.got[c.name];
-      if(!k) return `<div class="cell"><div class="unk"><b>？</b>${tier(c)==="y"?"ようせい":tier(c)==="3"?"キラ":(KIND_EMOJI[c.kind] ? KIND_EMOJI[c.kind]+c.kind : MARK[c.season]+c.season)}</div></div>`;
+      if(!k) return `<div class="cell"><div class="unk"><b>？</b>${tier(c)==="y"?W("ようせい"):tier(c)==="3"?L("キラ","Sparkly"):(KIND_EMOJI[c.kind] ? KIND_EMOJI[c.kind]+W(c.kind) : MARK[c.season]+W(c.season))}</div></div>`;
       return `<div class="cell" data-name="${c.name}">${cardHTML({...c,id:""})}<div class="cnt">×${k}</div></div>`;}).join("")}</div>
-   <p class="small">記録はこのブラウザの中に保存されるよ（スマホとPCは別々）。</p>
-   <div class="row" style="justify-content:center;margin-top:8px"><button id="zback">もどる</button><button class="main" id="zpack">パックをひらく</button></div>`;
+   <p class="small">${L("記録はこのブラウザの中に保存されるよ（スマホとPCは別々）。","Your progress is saved in this browser (phone and PC are separate).")}</p>
+   <div class="row" style="justify-content:center;margin-top:8px"><button id="zback">${L("もどる","Back")}</button><button class="main" id="zpack">${L("パックをひらく","Open packs")}</button></div>`;
   app.querySelectorAll(".zk .cell[data-name]").forEach(el=>el.onclick=()=>showCard(BY[el.dataset.name]));
   bindTabs(renderZukan);
   document.getElementById("zback").onclick = renderTitle;
