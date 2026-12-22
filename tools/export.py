@@ -16,7 +16,7 @@ from starters import STARTERS
 cards = {}
 for c in carddata.CARDS:
     d = {"name": c["name"], "season": c["season"], "kind": c["kind"], "acorn": c["acorn"], "power": c["power"],
-         "text": c["text"], "img": c["id"]}
+         "text": c["text"], "img": c["id"], "set": c["set"]}
     if c["effect"]:
         d["effect"] = c["effect"]
     cards[c["name"]] = d
