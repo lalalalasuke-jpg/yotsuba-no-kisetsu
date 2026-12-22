@@ -45,3 +45,11 @@ out += "const GLOSSARY = " + json.dumps(dict(sorted(en.GLOSSARY.items())), ensur
 out += "const STARTERS = " + json.dumps(STARTERS, ensure_ascii=False) + ";\n"
 open(os.path.join(ROOT, "data.js"), "w", encoding="utf-8").write(out)
 print(len(cards), "枚", sum(1 for d in cards.values() if d["img"]), "枚に絵")
+
+# data.js?v=… を中身にあわせて変える（公開ページで、ブラウザが古いカードデータを使いつづけないように）
+import hashlib, re
+IDX = os.path.join(ROOT, "index.html")
+h = open(IDX, encoding="utf-8", newline="").read()
+h2 = re.sub(r"data\.js\?v=\w+", "data.js?v=" + hashlib.md5(out.encode()).hexdigest()[:8], h)
+if h2 != h:
+    open(IDX, "w", encoding="utf-8", newline="").write(h2)
