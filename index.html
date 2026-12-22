@@ -40,6 +40,9 @@ body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 .gloss{background:#eef6ea;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left;font-size:13px;line-height:1.5}
 .gloss div+div{margin-top:4px}
 #nmin{font:inherit;font-size:16px;width:min(280px,90%);padding:10px 12px;border:2px solid #cbb9a4;border-radius:12px;margin:4px 0 14px;text-align:center;color:inherit;background:#fff}
+.snd{padding:4px 10px!important;font-size:16px}
+#lang .snd{margin-right:auto}
+#bar .snd{padding:9px 12px!important}
 /* タイトル */
 #cover{margin:8px 0 0;line-height:0}
 #cover img{width:100%;height:auto;border-radius:18px;box-shadow:0 3px 12px #0002}
@@ -224,6 +227,79 @@ function setLang(v){
 }
 setLang(LANG);
 
+// ================= 音 =================
+// snd/*.mp3 は tools/make_sounds.py で作る。BGM はタイトル＋季節ごと（はる・なつ・あき・ふゆ）、変わるときは重ねてゆっくり入れかえる
+// ブラウザは、画面をさわるまで音を出せない決まり → さいしょのタップで鳴りはじめる
+const BGM_LEN = {title:45.714286, haru:37.647052, natsu:34.285714, aki:50.526327, fuyu:31.304354}, BGM_PRE = 0.25;   // snd/bgm.json と同じ
+const BGM_OF = {"はる":"haru","なつ":"natsu","あき":"aki","ふゆ":"fuyu"};
+const SE_LIST = ["click","tap","draw","mate","tool","heart","wish","leaf","season","miss","rip","flip","kira","gold","clear","end"];
+const SKEY = "yotsuba.sound.v1";
+const SND = {on:true, ctx:null, want:"title", cur:null, buf:{}, last:{}};
+try{ SND.on = localStorage.getItem(SKEY)!=="off"; }catch(e){}
+function sndLoad(n){   // 1回読んだら使いまわす。だめだったら音なしで進む
+  return SND.buf[n] || (SND.buf[n] = fetch(`snd/${n}.mp3`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(b=>new Promise((ok,ng)=>SND.ctx.decodeAudioData(b,ok,ng))).catch(()=>{ delete SND.buf[n]; return null; }));
+}
+function sndStart(){   // タップのたびに呼ぶ（スマホは電話などで止まることがあるので、そのつど起こす）
+  if(!SND.on) return;
+  if(!SND.ctx){
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    SND.ctx = new AC();
+    SND.bus = SND.ctx.createGain(); SND.bus.gain.value = 0.55; SND.bus.connect(SND.ctx.destination);   // BGM
+    SND.fx = SND.ctx.createGain(); SND.fx.gain.value = 0.6; SND.fx.connect(SND.ctx.destination);       // 効果音
+    SE_LIST.forEach(sndLoad);
+  }
+  if(SND.ctx.state!=="running" && !document.hidden) SND.ctx.resume();
+  bgm(SND.want);
+}
+async function bgm(n){
+  SND.want = n;
+  if(!SND.on || !SND.ctx || (SND.cur && SND.cur.n===n)) return;
+  const old = SND.cur, me = SND.cur = {n};
+  const b = await sndLoad("bgm_"+n);
+  if(SND.cur!==me){ return; }                       // 読んでいるあいだに、また変わった
+  const t = SND.ctx.currentTime;
+  fadeOut(SND.playing);
+  if(!b){ SND.cur = null; SND.playing = null; return; }
+  const src = SND.ctx.createBufferSource(), g = SND.ctx.createGain();
+  src.buffer = b; src.loop = true; src.loopStart = BGM_PRE; src.loopEnd = BGM_PRE + BGM_LEN[n];
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (old ? 1.6 : 0.6));
+  src.connect(g); g.connect(SND.bus); src.start(t, BGM_PRE);
+  SND.playing = {n, src, g};
+  Object.keys(SND.buf).forEach(k=>{ if(k.startsWith("bgm_") && k!=="bgm_"+n) delete SND.buf[k]; });   // ほどいた曲は大きいので、いまのだけ持つ
+}
+function fadeOut(p){
+  if(!p) return;
+  const t = SND.ctx.currentTime;
+  p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t+1.4);
+  p.src.stop(t+1.5);
+}
+async function se(n, delay=0){
+  if(!SND.on || !SND.ctx) return;
+  const asked = Date.now(), b = await sndLoad(n);
+  if(!b || !SND.on || Date.now()-asked > 700 || SND.ctx.state!=="running") return;       // 読みこみがおそくて間があいたら、鳴らさない
+  const t = SND.ctx.currentTime + delay;
+  if(Math.abs(t - (SND.last[n]??-9)) < 0.04) return;                // 同じ音がぴったり重なって大きくならないように
+  SND.last[n] = t;
+  const src = SND.ctx.createBufferSource(); src.buffer = b; src.connect(SND.fx); src.start(t);
+}
+function setSound(on){
+  SND.on = on; try{ localStorage.setItem(SKEY, on?"on":"off"); }catch(e){}
+  if(on) sndStart(); else if(SND.ctx){ fadeOut(SND.playing); SND.playing = SND.cur = null; }
+  document.querySelectorAll(".snd").forEach(sndLabel);
+}
+function sndLabel(el){ el.textContent = SND.on ? "🔊" : "🔇"; el.setAttribute("aria-label", SND.on ? L("音をけす","Mute") : L("音をだす","Sound on")); el.title = el.getAttribute("aria-label"); }
+const sndBtn = `<button class="snd"></button>`;
+function bindSnd(){ document.querySelectorAll(".snd").forEach(el=>{ sndLabel(el); el.onclick = ()=>setSound(!SND.on); }); }
+["pointerup","keydown","click"].forEach(ev=>document.addEventListener(ev, sndStart, true));
+document.addEventListener("visibilitychange", ()=>{ if(SND.ctx) document.hidden ? SND.ctx.suspend() : (SND.on && SND.ctx.resume()); });   // 画面をはなれたら止める
+// ボタンとカードの、ちいさな音（ほかの音が鳴るところはのぞく）
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if(b){ if(!b.disabled && !["act","pall","mnext"].includes(b.id)) se("click"); }
+  else if(e.target.closest(".card,.tile,.info") && !e.target.closest(".flip")) se("tap");
+});
+
 // ================= データ =================
 const SEASONS = ["はる","なつ","あき","ふゆ"];
 const YEAR = ["はる","なつ","あき","ふゆ","はる"];
@@ -283,6 +359,7 @@ function newGame(level, names){
   G = {level, hard, easy, deck, hand:[], garden:[], discard:[], score:0, leaves:0, usedTotal:0,
        si:0, turn:0, wish:null, matePlayed:0, toolPlayed:0, extraMate:0, log:[], seasonLog:[], drawnThisTurn:false};
   for(let i=0;i<5;i++) draw();   // 手札5枚スタート（12/21 テストでクリア約30%）
+  window.scrollTo(0,0);
   startSeason();
 }
 function log(t){ G.log.unshift(t); }
@@ -315,7 +392,7 @@ function startSeason(){
   ask();
 }
 function startTurn(){
-  G.turn++; G.matePlayed=0; G.toolPlayed=0; G.extraMate=0;
+  G.turn++; G.matePlayed=0; G.toolPlayed=0; G.extraMate=0; se("draw", 0.08);
   draw(); log(L(`${G.turn}回目の番：1枚引いた`,`Turn ${G.turn}: drew 1 card`));
   render();
 }
@@ -326,7 +403,7 @@ function hasYousei(){ return G.garden.some(c=>c.kind==="ようせい"); }
 // ---- なかまを庭に出す ----
 function playMate(c){
   if(c.kind==="ようせい" && hasYousei()){ toast(L("ようせいは庭に1人までだよ","Only 1 Fairy can be in the garden")); return; }
-  const place = () => { G.hand = G.hand.filter(x=>x!==c); G.garden.push(c); G.matePlayed++; log(L(`${c.name} を庭に出した`,`${c.en} came to the garden`)); render(); };
+  const place = () => { G.hand = G.hand.filter(x=>x!==c); G.garden.push(c); G.matePlayed++; se("mate"); log(L(`${c.name} を庭に出した`,`${c.en} came to the garden`)); render(); };
   if(G.garden.length >= GARDEN){
     pickFrom(G.garden, 1, L("庭がいっぱい！おうちに帰ってもらう子をえらんでね","The garden is full! Choose a friend to send home"), ([out])=>{
       G.garden = G.garden.filter(x=>x!==out); G.discard.push(out); log(L(`${out.name} はおうちに帰った`,`${out.en} went home`)); place();
@@ -337,7 +414,8 @@ function playMate(c){
 // ---- どうぐ・できごとを使う ----
 function useTool(c){
   const e = c.effect || ["none"];
-  const done = (msg) => { G.hand = G.hand.filter(x=>x!==c); G.discard.push(c); G.toolPlayed++; G.usedTotal++;
+  const before = tot(G);
+  const done = (msg) => { se(tot(G)>before ? "heart" : "tool"); G.hand = G.hand.filter(x=>x!==c); G.discard.push(c); G.toolPlayed++; G.usedTotal++;
                           log(L(`${c.name} を使った`,`Used ${c.en}`) + (msg?L("：",": ")+msg:"")); render(); };
   const cur = YEAR[G.si];
   const t = e[0];
@@ -396,6 +474,7 @@ function endTurn(){
   G.seasonLog.push({s, shun, wish:G.wish, ok});
   log(L(`${s}のおわり：旬ポイント ${shun}`,`End of ${W(s)}: ${pl(shun,"Season Point")}`) + (G.wish?L(`／おねがい ${ok?"かなった🍀":"かなわなかった"}`,` / Wish ${ok?"came true 🍀":"did not come true"}`):""));
   const last = G.si === YEAR.length-1;
+  se(ok ? "leaf" : "season", 0.1);
   showModal(`<h2>${L(`${s}のおわり`,`End of ${W(s)}`)}</h2>
     <p>${L(`庭の${s}のなかまのハート：<b>旬ポイント ${shun}</b>`,`Hearts of your ${W(s)} friends: <b>${pl(shun,"Season Point")}</b>`)}</p>
     ${G.wish?`<p>${L(`おねがい「${G.wish.n}」……${ok?"<b>かなった！🍀 よつばの葉を1枚</b>":"かなわなかった"}`,`Wish "${G.wish.en}"... ${ok?"<b>It came true! 🍀 You got 1 clover leaf</b>":"It didn't come true this time"}`)}</p>`:`<p>${L("（じゅんびの季節なので、おねがいはなし）","(A season to prepare, so there was no Wish)")}</p>`}
@@ -415,6 +494,7 @@ function finish(){
   if(clear && stars===3) got.push([L("三つ星","3 stars"), REWARD.star3]);
   if(clear && G.hard) got.push([L("むずかしめクリア","Cleared on Hard"), REWARD.hard]);
   const gain = got.reduce((a,x)=>a+x[1],0), z = loadZ();
+  se(clear ? "clear" : "end", 0.1);
   if(!G.paid){ G.paid = true; z.tickets += gain; saveZ(z); }
   const rows = G.seasonLog.map((x,i)=>`<tr><td>${L(`${x.s}${i===4?"（2回目）":""}の旬`,`${W(x.s)}${i===4?" (again)":""} points`)}</td><td>${x.shun}</td></tr>`).join("");
   showModal(`<h2>${L("1年のおわり","The Year Is Over")}</h2>
@@ -445,10 +525,10 @@ function cardHTML(c, opt={}){
   return `<div class="${cls.join(" ")}" data-id="${c.id??""}" data-name="${c.name}">${inner}${badge}</div>`;
 }
 function renderTitle(){
-  UI.screen = "title";
+  UI.screen = "title"; bgm("title"); window.scrollTo(0,0);
   document.getElementById("bar").style.display="none";
   const app = document.getElementById("app"), z = loadZ();
-  app.innerHTML = `<div id="lang"><button data-l="ja" class="${L("on","")}">日本語</button><button data-l="en" class="${L("","on")}">English</button></div>
+  app.innerHTML = `<div id="lang">${sndBtn}<button data-l="ja" class="${L("on","")}">日本語</button><button data-l="en" class="${L("","on")}">English</button></div>
    <h1 id="cover"><img src="img/title${L("","_en")}.webp" width="1080" height="810" alt="${L("よつばの季節","Clover Seasons")}"></h1>
    <p id="lead">${L("四季のなかまをお庭によんで、よつばの葉を4枚あつめよう","Invite friends of the four seasons to your garden<br>and collect 4 clover leaves!")}</p>
    ${z.gift?"":`<div class="giftbox">🎁 ${L(`<b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！`,`<b>New here?</b><br>Finish the tutorial to get <b>${GIFT} packs</b> as a gift!`)}<br><button class="main big1" id="gotut">${L("チュートリアルをやる","Play the tutorial")}</button></div>`}
@@ -463,7 +543,8 @@ function renderTitle(){
        <span class="small">${L("ずかん","Collected")} ${zCount(z,p)}/${p.list.length}</span></button>`).join("")}</div>
      <div class="row" style="justify-content:center"><button id="gozk">${L("ずかんを見る","View collection")}</button></div></div>
 `;
-  document.querySelectorAll("#lang button").forEach(el=>el.onclick=()=>{ setLang(el.dataset.l); try{ localStorage.setItem(LKEY, LANG); }catch(e){} renderTitle(); });
+  bindSnd();
+  document.querySelectorAll("#lang button[data-l]").forEach(el=>el.onclick=()=>{ setLang(el.dataset.l); try{ localStorage.setItem(LKEY, LANG); }catch(e){} renderTitle(); });
   if(LANG==="en") document.getElementById("gogl").onclick = showGlossary;
   if(!z.gift) document.getElementById("gotut").onclick = startTut;
   document.getElementById("gorules").onclick = showRules;
@@ -482,7 +563,10 @@ function render(){
   if(!G) return renderTitle();
   const app = document.getElementById("app");
   const s = YEAR[G.si];
-  const wishOk = G.wish && G.wish.f(G);
+  const wishOk = !!(G.wish && G.wish.f(G));
+  bgm(BGM_OF[s]);
+  if(wishOk && G.wishWas===false) se("wish", 0.25);     // いま、かなった！
+  G.wishWas = wishOk;
   const shun = hS(G,s);
   const pick = UI.pick;
   app.innerHTML = `
@@ -510,7 +594,8 @@ function render(){
     document.getElementById("pok").onclick = ()=>{ const cb=pick.cb, sel=pick.sel; UI.pick=null; cb(sel); };
     if(pick.cancel) document.getElementById("pcancel").onclick = ()=>{ UI.pick=null; render(); };
   } else {
-    bar.innerHTML = `<button id="rules">${L("あそびかた","How to play")}</button><button class="main" id="end">${L("番をおわる","End turn")}</button>`;
+    bar.innerHTML = `<button id="rules">${L("あそびかた","How to play")}</button><button class="main" id="end">${L("番をおわる","End turn")}</button>${sndBtn}`;
+    bindSnd();
     document.getElementById("end").onclick = endTurn;
     document.getElementById("rules").onclick = showRules;
   }
@@ -586,7 +671,7 @@ function showRules(){
 function showModal(html){ document.getElementById("mbox").innerHTML = html; document.getElementById("modal").classList.add("on"); }
 function closeModal(){ document.getElementById("modal").classList.remove("on"); }
 let toastT;
-function toast(t){ const h=document.getElementById("hint"); if(h){ h.textContent="⚠ "+t; clearTimeout(toastT); toastT=setTimeout(()=>{ if(G&&!UI.pick) h.textContent=hintText(); },2200);} }
+function toast(t){ se("miss"); const h=document.getElementById("hint"); if(h){ h.textContent="⚠ "+t; clearTimeout(toastT); toastT=setTimeout(()=>{ if(G&&!UI.pick) h.textContent=hintText(); },2200);} }
 
 // ================= チュートリアル =================
 // さいしょのはる（番3回）だけを、決まった手札で遊ぶ。案内役はさくらうさぎ。
@@ -690,7 +775,7 @@ function endTut(){
   stopTut();
   const z = loadZ(), first = !z.gift;
   if(first){ z.gift = true; z.tickets += GIFT; saveZ(z); }
-  renderTitle();
+  renderTitle(); se("clear");
   showModal(`<h2>🌸 ${L("チュートリアル おわり！","Tutorial Complete!")}</h2>
     <p style="line-height:1.8">${L("これを、はる→なつ→あき→ふゆ→はるの<b>5つの季節</b>でくりかえすよ。<br>よつばの葉を<b>4枚</b>あつめたらクリア！","A full game has <b>5 seasons</b>: Spring, Summer, Autumn, Winter, and Spring again.<br>Collect <b>4 clover leaves</b> to win!")}</p>
     ${first?`<div class="giftbox">🎁 ${L(`がんばったごほうびに<br>パックを <b>${GIFT}つ</b> もらったよ！`,`Great job!<br>You got <b>${GIFT} packs</b>!`)}</div>`:""}
@@ -742,7 +827,7 @@ function loadDecks(){
 function saveDecks(ds){ DMEM = ds; try{ localStorage.setItem(DKEY, JSON.stringify(ds)); }catch(e){} }
 
 function renderDecks(){
-  G = null; UI.screen = "decks";
+  G = null; UI.screen = "decks"; bgm("title");
   document.getElementById("bar").style.display="none";
   const ds = loadDecks(), z = loadZ(), nOwn = CARDS.filter(c=>z.got[c.name]).length;
   const lackOf = (d,t) => t==="m" ? lacking(d.cards,z).length : 0;
@@ -915,7 +1000,7 @@ function saveZ(z){ ZMEM = z; try{ localStorage.setItem(ZKEY, JSON.stringify(z));
 const zCount = (z,p) => p.list.filter(c=>z.got[c.name]).length;
 
 function renderPack(){
-  G = null; UI.screen = "pack";
+  G = null; UI.screen = "pack"; bgm("title");
   document.getElementById("bar").style.display="none";
   const z = loadZ();
   const app = document.getElementById("app");
@@ -931,7 +1016,7 @@ function renderPack(){
   document.getElementById("pzk").onclick = renderZukan;
   if(!z.tickets){ document.getElementById("pplay").onclick = z.gift ? renderDecks : startTut; return; }
   const pk = document.getElementById("pack");
-  pk.onclick = ()=>{ if(pk.classList.contains("open")) return; pk.classList.add("open"); document.querySelector(".ptabs").remove(); setTimeout(()=>openPack(), 650); };
+  pk.onclick = ()=>{ if(pk.classList.contains("open")) return; pk.classList.add("open"); se("rip"); document.querySelector(".ptabs").remove(); setTimeout(()=>openPack(), 650); };
 }
 function openPack(){
   const z = loadZ();
@@ -962,7 +1047,8 @@ function openPack(){
     };
   });
   function flip(el){
-    el.classList.add("up"); el.classList.remove("hint");
+    el.classList.add("up"); el.classList.remove("hint"); se("flip");
+    if(el.classList.contains("gold")) se("gold", 0.22); else if(el.classList.contains("kira")) se("kira", 0.22);
     if(el.classList.contains("kira") || el.classList.contains("gold")) burst(el, el.classList.contains("gold") ? "✨" : "⭐");
     if(els.every(e=>e.classList.contains("up"))) done();
   }
@@ -989,7 +1075,7 @@ function burst(el, ch){
   }
 }
 function renderZukan(){
-  G = null; UI.screen = "zukan";
+  G = null; UI.screen = "zukan"; bgm("title");
   document.getElementById("bar").style.display="none";
   const pk = curPack(), z = loadZ(), n = zCount(z,pk);
   const app = document.getElementById("app");
