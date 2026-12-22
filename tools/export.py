@@ -1,4 +1,4 @@
-# kuma-4koma/cards と sns のカードデータから、シミュレータ用の data.js と img/ を作る
+# カードの正本 cards.json と kuma-4koma/cards の絵から、シミュレータ用の data.js と img/ を作る
 # 使い方: uv run --no-project --with pillow --with numpy python tools/export.py
 import json, os, sys
 from PIL import Image
@@ -9,27 +9,17 @@ sys.path.insert(0, os.path.join(K4, "cards"))
 sys.path.insert(0, os.path.join(K4, "sns"))
 os.chdir(os.path.join(K4, "cards"))  # make_card は相対パスでフォントや画像を読む
 
-import make_card                      # 完成カード（id・テキスト）
-from netacho_cards_kouho import K     # 候補（季節・種類・どんぐり・ハート・説明文）
-from sim_solo import EFFECT, DONE as SIM_DONE
+import make_card                      # 絵 → カード画像
+import carddata                       # カードの正本 yotsuba-sim/cards.json
 from starters import STARTERS
 
 cards = {}
-for n, s, k, a, p, art, t in K:
-    cards[n] = {"name": n, "season": s, "kind": k, "acorn": a, "power": p, "text": t, "img": None}
-for n, s, k, p in SIM_DONE:
-    cards.setdefault(n, {"name": n, "season": s, "kind": k, "acorn": "1", "power": p, "text": "", "img": None})
-for c in make_card.CARDS:
-    d = cards.setdefault(c["name"], {"name": c["name"]})
-    acorn = c["acorn"]
-    d.update({"season": c["season"], "kind": c["kind"], "power": c["power"], "text": c["text"],
-              "acorn": "金" if acorn == "gold" else str(acorn), "img": c["id"]})
-for n, d in cards.items():
-    if d["acorn"] in ("gold", "金"):
-        d["acorn"] = "金"
-    e = EFFECT.get(n)
-    if e:
-        d["effect"] = list(e)
+for c in carddata.CARDS:
+    d = {"name": c["name"], "season": c["season"], "kind": c["kind"], "acorn": c["acorn"], "power": c["power"],
+         "text": c["text"], "img": c["id"]}
+    if c["effect"]:
+        d["effect"] = c["effect"]
+    cards[c["name"]] = d
 
 # 画像（完成カードだけ）: 幅 420 の jpg に
 os.makedirs(os.path.join(ROOT, "img"), exist_ok=True)
