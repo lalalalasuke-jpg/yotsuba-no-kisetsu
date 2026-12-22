@@ -187,7 +187,7 @@ const CARDS = [
 "img": "natsu_asagaokatatsumuri",
 "set": 1,
 "en": "Morning Glory Snail",
-"en_text": "A snail whose shell grows morning glories.\nIt's an early riser, but only at dawn.",
+"en_text": "A snail whose shell grows morning glories.\nIt's slow at everything but waking up.",
 "gl": []
 },
 {
@@ -328,7 +328,7 @@ const CARDS = [
 "img": "natsu_shabondamarakko",
 "set": 1,
 "en": "Bubble Otter",
-"en_text": "A sea otter blowing soap bubbles.\nIts biggest one is bigger than itself.",
+"en_text": "A sea otter blowing soap bubbles.\nIts biggest bubble is bigger than the otter.",
 "gl": []
 },
 {
@@ -341,7 +341,7 @@ const CARDS = [
 "img": "natsu_ramuneahiru",
 "set": 1,
 "en": "Ramune Duckling",
-"en_text": "A duckling who collects ramune marbles.\nIt gazes at them against the sun.",
+"en_text": "A duckling who collects ramune marbles.\nIt holds them up to the sun, spellbound.",
 "gl": [
 "ramune"
 ]
@@ -905,7 +905,7 @@ const CARDS = [
 "img": "dekigoto_yukigassen",
 "set": 1,
 "en": "Snowball Fight",
-"en_text": "A snowball fight in the snow-white park.\nEveryone draws 1 card.",
+"en_text": "A snowball fight in a snow-white park.\nEveryone draws 1 card.",
 "gl": [],
 "effect": [
 "draw",
@@ -1325,7 +1325,7 @@ const CARDS = [
 "img": "aki_imoyoukankobuta",
 "set": 2,
 "en": "Imo-yokan Piglet",
-"en_text": "A piglet who loves imo-yokan.\nIts tummy rumble says it's snack time.",
+"en_text": "A piglet who loves imo-yokan.\nIts rumbling tummy says it's snack time.",
 "gl": [
 "imo-yokan"
 ]
@@ -1445,7 +1445,7 @@ const CARDS = [
 "img": "fuyu_yuzuyushimaenaga",
 "set": 2,
 "en": "Yuzu-yu Shima-enaga",
-"en_text": "A snow-white shima-enaga who loves yuzu.\nOn yuzu-yu day, it floats all day long.",
+"en_text": "A snow-white shima-enaga who loves yuzu.\nOn yuzu-yu days, it floats all day long.",
 "gl": [
 "yuzu-yu",
 "shima-enaga",
@@ -1958,7 +1958,7 @@ const GLOSSARY = {
 "anko": "Sweet red bean paste.",
 "anmitsu": "A dessert of agar jelly, fruit, and sweet bean paste.",
 "bento": "A packed lunch in a box.",
-"botamochi": "A rice ball covered in sweet bean paste, eaten in spring.",
+"botamochi": "A soft, sticky rice cake covered in sweet bean paste, eaten in spring.",
 "chasen": "A bamboo whisk used to make matcha.",
 "daifuku": "Soft, round mochi filled with sweet bean paste.",
 "dango": "Sweet rice dumplings on a skewer.",
@@ -1968,7 +1968,7 @@ const GLOSSARY = {
 "hanami dango": "Pink, white, and green dango eaten while viewing cherry blossoms.",
 "hatsugama": "The first tea ceremony of the new year.",
 "hina-arare": "Colorful sweet rice crackers for Hinamatsuri.",
-"hinamatsuri": "The Doll Festival on March 3, a day to wish girls well.",
+"hinamatsuri": "The Doll Festival on March 3, a day to wish for girls' health and happiness.",
 "hojicha": "Roasted green tea with a warm, toasty aroma.",
 "hoshigaki": "Persimmons hung up and dried until sweet.",
 "hozuki": "Chinese lantern plant, with orange, lantern-shaped pods.",
@@ -1977,7 +1977,7 @@ const GLOSSARY = {
 "irori": "A sunken fireplace in old Japanese homes.",
 "kagami-mochi": "Two round mochi stacked up as a New Year decoration.",
 "kakigori": "Shaved ice topped with sweet syrup.",
-"kashiwa-mochi": "Mochi wrapped in an oak leaf, eaten on Children's Day.",
+"kashiwa-mochi": "Mochi wrapped in an oak leaf, eaten on Children's Day (May 5).",
 "kayari": "A pot for burning mosquito coils; pig-shaped ones are classic.",
 "kinako": "Roasted soybean flour, nutty and sweet.",
 "kinmokusei": "Fragrant orange osmanthus that blooms in autumn.",
@@ -1985,7 +1985,7 @@ const GLOSSARY = {
 "kuri kinton": "A sweet made of mashed chestnuts (kuri = chestnut).",
 "kuri manju": "A baked bun filled with chestnut and bean paste.",
 "kuri okowa": "Sticky rice steamed with chestnuts.",
-"kuzu-zakura": "A clear, jiggly summer sweet made from kudzu starch.",
+"kuzu-zakura": "A clear, jiggly summer sweet of bean paste wrapped in kudzu starch jelly.",
 "kyusu": "A Japanese teapot with a side handle.",
 "matcha": "Powdered green tea, whisked into a foamy drink.",
 "mikan": "A Japanese mandarin orange, a winter favorite.",
@@ -1999,15 +1999,15 @@ const GLOSSARY = {
 "nagashi somen": "Somen flowing down a bamboo chute. Catch them with chopsticks!",
 "nanohana": "Bright yellow rapeseed flowers that bloom in spring.",
 "nodate": "A tea ceremony held outdoors.",
-"ohagi": "A rice ball covered in sweet bean paste, eaten in autumn.",
-"oshiruko": "Warm, sweet red bean soup with mochi.",
-"ozoni": "A soup with mochi, eaten on New Year's Day.",
+"ohagi": "A soft, sticky rice cake covered in sweet bean paste, eaten in autumn.",
+"oshiruko": "Warm, sweet red bean soup, often served with mochi.",
+"ozoni": "New Year's soup with mochi. Every region has its own recipe.",
 "pettan": "The sound of the mallet pounding mochi.",
 "ramune": "A soda in a glass bottle sealed with a marble.",
 "robiraki": "Opening the tearoom's hearth in autumn, the \"new year\" of tea.",
 "sakura": "Cherry blossoms.",
 "sakura-mochi": "Pink mochi wrapped in a salted cherry leaf.",
-"shiba": "Shiba Inu, a Japanese dog breed.",
+"shiba": "Shiba Inu, a small Japanese dog breed.",
 "shima-enaga": "A fluffy, snow-white little bird from Hokkaido.",
 "somen": "Very thin white noodles, eaten cold in summer.",
 "sudare": "A rolled bamboo blind that blocks the sun.",
