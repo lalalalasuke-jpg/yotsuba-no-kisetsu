@@ -337,7 +337,11 @@ function finish(){
   const need = G.hard ? 4 : 4;
   const clear = G.leaves >= need;
   const stars = total>=65?3: total>=55?2:1;
-  const gain = REWARD + (clear?REWARD_CLEAR:0), z = loadZ();
+  const got = [["遊びきった", REWARD.play]];
+  if(clear) got.push(["クリア", REWARD.clear]);
+  if(clear && stars===3) got.push(["三つ星", REWARD.star3]);
+  if(clear && G.hard) got.push(["むずかしめクリア", REWARD.hard]);
+  const gain = got.reduce((a,x)=>a+x[1],0), z = loadZ();
   if(!G.paid){ G.paid = true; z.tickets += gain; saveZ(z); }
   const rows = G.seasonLog.map((x,i)=>`<tr><td>${x.s}${i===4?"（2回目）":""}の旬</td><td>${x.shun}</td></tr>`).join("");
   showModal(`<h2>1年のおわり</h2>
@@ -348,7 +352,7 @@ function finish(){
       <tr><td>よつばボーナス（4つの季節）</td><td>${yotsuba?5:0}</td></tr>
       <tr><td><b>合計</b></td><td><b>${total}</b></td></tr></table>
     <p class="small">ほし：54点まで★／55〜64点★★／65点いじょう★★★（${LEVELS[G.level]}）</p>
-    <div class="gain">🎁 パックを <b>${gain}つ</b> もらったよ！${clear?`（クリアで＋${REWARD_CLEAR}）`:""}<br><button id="gopk">パックをひらく（${z.tickets}）</button></div>
+    <div class="gain">🎁 パックを <b>${gain}つ</b> もらったよ！<div class="small" style="line-height:1.5">${got.map(([t,n],i)=>`${t} ${i?"＋":""}${n}`).join("　")}</div><button id="gopk">パックをひらく（${z.tickets}）</button></div>
     <div class="row" style="justify-content:center"><button class="main" id="again">もういちど</button><button id="totop">はじめの画面</button></div>`);
   document.getElementById("gopk").onclick = ()=>{ closeModal(); G=null; renderPack(); };
   document.getElementById("again").onclick = ()=>{ closeModal(); newGame(G.level, UI.deck.cards); };
@@ -380,7 +384,7 @@ function renderTitle(){
    <div class="panel"><b>🎁 パックとずかん</b>
      <span class="small">　まだひらいていないパック <b>${z.tickets}</b>つ</span>
      <p class="small">${!z.packs&&!z.packs2?`はじめてのプレゼントに、パックを${GIFT}つどうぞ！<br>`:""}当てたカードで、じぶんのデッキが組めるよ。<br>
-     パックは1回遊びきると${REWARD}つ、クリアするとさらに${REWARD_CLEAR}つもらえるよ（1つ5まい入り）。</p>
+     1年を遊びきるとパックがもらえるよ。クリアや三つ星、むずかしめのクリアでふえるよ（1つ5まい入り）。</p>
      <div class="packs">${PACKS.map((p,i)=>`<button class="pk" data-p="${i}"><img src="${p.img}" alt=""><b>${p.name}</b>
        <span class="small">ずかん ${zCount(z,p)}/${p.list.length}</span></button>`).join("")}</div>
      <div class="row" style="justify-content:center"><button id="gozk">ずかんを見る</button></div></div>
@@ -479,7 +483,7 @@ function showRules(){
    ・<b>1年のおわり</b>：庭のなかま全員のハート＋4つの季節がそろっていたら<b>よつばボーナス5</b>。<br>
    ・やさしい：季節のはじめにおねがいを2つから選べる。5つのうち4つでクリア。<br>
    ・ふつう：おねがい5つのうち4つでクリア。むずかしめ：さいしょのはるはおねがいなし、4つ全部でクリア。<br>
-   ・<b>パック</b>：1回遊びきると${REWARD}つ、クリアするとさらに${REWARD_CLEAR}つもらえる。当てたカードで、じぶんのデッキが組める。</div>
+   ・<b>パック</b>：遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。当てたカードで、じぶんのデッキが組める。</div>
    <button id="mclose">とじる</button>`);
   document.getElementById("mclose").onclick = closeModal;
 }
@@ -652,8 +656,9 @@ const PACKS = [
  {name:"第2弾 和のお茶会", set:2, cls:"p2", img:"img/pack2.webp", key:"packs2"},
 ];
 PACKS.forEach(p=>{ p.list = POOL.filter(c=>c.set===p.set); });   // その弾のカードぜんぶ（デッキづくりと同じならび）
-// パックは遊ぶともらえる: はじめに6つ、1回遊びきると3つ、クリアならさらに2つ（12/23 決定）
-const GIFT = 6, REWARD = 3, REWARD_CLEAR = 2;
+// パックは遊ぶともらえる（12/23 決定、sim_reward.py: ふつうで8割集まるまで約15回）
+// はじめに6つ／遊びきる2／クリア+1／三つ星でクリア+1／むずかしめでクリア+2
+const GIFT = 6, REWARD = {play:2, clear:1, star3:1, hard:2};
 const curPack = () => PACKS[UI.pack||0];
 const packTabs = () => `<div class="ptabs">${PACKS.map((p,i)=>`<button class="${i===(UI.pack||0)?"on":""}" data-p="${i}">${p.name}</button>`).join("")}</div>`;
 const bindTabs = fn => document.querySelectorAll(".ptabs button").forEach(el=>el.onclick=()=>{ UI.pack = +el.dataset.p; fn(); });
