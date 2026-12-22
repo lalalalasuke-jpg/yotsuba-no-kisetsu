@@ -30,6 +30,12 @@ body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 #lang button.on{background:var(--ink);color:#fff}
 .gloss{background:#eef6ea;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left;font-size:13px;line-height:1.5}
 .gloss div+div{margin-top:4px}
+/* タイトル */
+#cover{margin:8px 0 0;line-height:0}
+#cover img{width:100%;height:auto;border-radius:18px;box-shadow:0 3px 12px #0002}
+#lead{text-align:center;margin:12px 4px;font-size:14px;line-height:1.6}
+#menu{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px 0 16px}
+.big1{font-size:18px;padding:12px 0;width:min(280px,80%)}
 /* 季節のすごろく */
 #track{display:flex;gap:4px}
 #track div{flex:1;text-align:center;padding:5px 0;border-radius:8px;font-size:13px;background:#fff;opacity:.45}
@@ -433,15 +439,11 @@ function renderTitle(){
   document.getElementById("bar").style.display="none";
   const app = document.getElementById("app"), z = loadZ();
   app.innerHTML = `<div id="lang"><button data-l="ja" class="${L("on","")}">日本語</button><button data-l="en" class="${L("","on")}">English</button></div>
-   <h1>🍀 ${L("よつばの季節","Clover Seasons")} 🍀</h1>
-   <div class="panel"><b>${L("ひとりで季節めぐり","A cozy card game for one")}</b>
-     <p class="small">${L(`はる→なつ→あき→ふゆ→はる。季節ごとに3回の番で、なかまを庭に出してハートを集めよう。<br>
-     季節のおわりに「おねがい」をかなえると、よつばの葉が1枚。4枚そろえばクリア！<br>
-     20まいのデッキで、手札5枚からスタート。`,`Spring, Summer, Autumn, Winter, and Spring again. You have 3 turns each season to invite friends to your garden and gather hearts.<br>
-     If your Wish is true when the season ends, you get a clover leaf. Collect 4 leaves to win!<br>
-     You start with a 20-card deck and 5 cards in hand.`)}</p>
-     ${z.gift?"":`<div class="giftbox">🎁 ${L(`<b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！`,`<b>New here?</b><br>Finish the tutorial to get <b>${GIFT} packs</b> as a gift!`)}<br><button class="main" id="gotut">${L("チュートリアルをやる","Play the tutorial")}</button></div>`}
-     <div class="row" style="justify-content:center"><button class="${z.gift?"main":""}" id="goplay">${L("あそぶ（デッキをえらぶ）","Play (choose a deck)")}</button><button id="gorules">${L("あそびかた","How to play")}</button>${L("",'<button id="gogl">Glossary</button>')}</div></div>
+   <h1 id="cover"><img src="img/title${L("","_en")}.webp" width="1080" height="810" alt="${L("よつばの季節","Clover Seasons")}"></h1>
+   <p id="lead">${L("四季のなかまをお庭によんで、よつばの葉を4枚あつめよう","Invite friends of the four seasons to your garden<br>and collect 4 clover leaves!")}</p>
+   ${z.gift?"":`<div class="giftbox">🎁 ${L(`<b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！`,`<b>New here?</b><br>Finish the tutorial to get <b>${GIFT} packs</b> as a gift!`)}<br><button class="main big1" id="gotut">${L("チュートリアルをやる","Play the tutorial")}</button></div>`}
+   <div id="menu"><button class="${z.gift?"main ":""}big1" id="goplay">${L("あそぶ","Play")}</button>
+     <div class="row" style="justify-content:center"><button id="gorules">${L("あそびかた","How to play")}</button>${L("",'<button id="gogl">Glossary</button>')}</div></div>
    <div class="panel"><b>🎁 ${L("パックとずかん","Packs & Collection")}</b>
      <span class="small">　${L(`まだひらいていないパック <b>${z.tickets}</b>つ`,`Unopened packs: <b>${z.tickets}</b>`)}</span>
      <p class="small">${L(`当てたカードで、じぶんのデッキが組めるよ。<br>
