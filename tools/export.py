@@ -42,6 +42,9 @@ for d in cards.values():
 ura = Image.open(os.path.join(K4, "cards", "out", "ura.png")).convert("RGB")
 ura.resize((420, round(ura.height * 420 / ura.width)), Image.LANCZOS).save(os.path.join(ROOT, "img", "ura.jpg"), quality=86)
 
+# 絵のあるカードだけ入れる（候補のまま描いていないカードはパックにまぜない・12/22）
+cards = {n: d for n, d in cards.items() if d["img"]}
+
 out = "// tools/export.py で自動生成（手で直さない）\nconst CARDS = " + json.dumps(list(cards.values()), ensure_ascii=False, indent=0) + ";\n"
 out += "const STARTERS = " + json.dumps(STARTERS, ensure_ascii=False) + ";\n"
 open(os.path.join(ROOT, "data.js"), "w", encoding="utf-8").write(out)

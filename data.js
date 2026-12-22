@@ -590,6 +590,285 @@ const CARDS = [
 ]
 },
 {
+"name": "うぐいすもちめじろ",
+"season": "はる",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "うぐいすもちが大好きなめじろ。\nうぐいすと、よくまちがえられる。",
+"img": "haru_uguisumochimejiro"
+},
+{
+"name": "ちゃつみねずみ",
+"season": "はる",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "新茶の葉をつむ、小さなねずみ。\nいちばん上の芽だけを、そっとつむ。",
+"img": "haru_chatsuminezumi"
+},
+{
+"name": "かしわもちかめ",
+"season": "はる",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "かしわの葉にくるまってねむるかめ。\nおもちとまちがえられて、ちょっとこまる。",
+"img": "haru_kashiwamochikame"
+},
+{
+"name": "いちごだいふくチンチラ",
+"season": "はる",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "白くてまんまる、大福みたいなチンチラ。\nいちごをのせると、ごきげん。",
+"img": "haru_ichigodaifukuchinchira"
+},
+{
+"name": "ひなあられインコ",
+"season": "はる",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "ひなあられ色の羽をもつインコ。\nひな祭りの日は、ずっとおしゃべり。",
+"img": "haru_hinaarareinko"
+},
+{
+"name": "はなみだんごいもむし",
+"season": "はる",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "からだが三色だんごの、いもむし。\nお花見の席では、ちょっと目立ちすぎる。",
+"img": "haru_hanamidangoimomushi"
+},
+{
+"name": "しだれざくらきつね",
+"season": "はる",
+"kind": "なかま",
+"acorn": "3",
+"power": 4,
+"text": "しだれ桜の下にすむ、白いきつね。\nお茶会には、いつも少しおくれてくる。",
+"img": "haru_shidarezakurakitsune"
+},
+{
+"name": "みずようかんきんぎょ",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "水ようかんの中を泳ぐ、ふしぎな金魚。\nひんやりしているのが、じまん。",
+"img": "natsu_mizuyoukankingyo"
+},
+{
+"name": "ところてんくらげ",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "ところてんみたいに、つるんとしたくらげ。\n酢じょうゆは、ちょっと苦手。",
+"img": "natsu_tokorotenkurage"
+},
+{
+"name": "むぎちゃあざらし",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "麦茶のグラスをかかえたあざらし。\n氷がカランと鳴ると、目をさます。",
+"img": "natsu_mugichaazarashi"
+},
+{
+"name": "くずざくらさわがに",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "くずざくらのように、すきとおったさわがに。\n川べりの、すずしい石の上がすき。",
+"img": "natsu_kuzuzakurasawagani"
+},
+{
+"name": "ながしそうめんパンダ",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "青竹のといの前で、そうめんを待つパンダ。\nつかむのは、まだ練習中。",
+"img": "natsu_nagashisoumenpanda"
+},
+{
+"name": "ほおずきこうもり",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "ほおずきのちょうちんを下げたこうもり。\n夏の夜のお茶会を、ぽっと照らす。",
+"img": "natsu_hoozukikoumori"
+},
+{
+"name": "あんみつたこ",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "あんみつが大好きなたこ。\n八本の足で、いっぺんに八さじ。",
+"img": "natsu_anmitsutako"
+},
+{
+"name": "みずだしかわせみ",
+"season": "なつ",
+"kind": "なかま",
+"acorn": "3",
+"power": 3,
+"text": "すずしい川べりにすむ、青いかわせみ。\n冷たい水出しのお茶を、いれてくれる。",
+"img": "natsu_mizudashikawasemi"
+},
+{
+"name": "くりまんじゅうアナグマ",
+"season": "あき",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "くりまんじゅうみたいな色のアナグマ。\n冬ごもりの前に、ひとつだけ食べる。",
+"img": "aki_kurimanjuuanaguma"
+},
+{
+"name": "いもようかんこぶた",
+"season": "あき",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "いもようかんが大好きなこぶた。\nおなかの音で、おやつの時間がわかる。",
+"img": "aki_imoyoukankobuta"
+},
+{
+"name": "ほうじちゃみみずく",
+"season": "あき",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "ほうじ茶の香りがすきなみみずく。\n夜のお茶会では、いつも聞き役。",
+"img": "aki_houjichamimizuku"
+},
+{
+"name": "もみじまんじゅうこじか",
+"season": "あき",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "もみじ色のせなかをした子じか。\nもみじまんじゅうを、おすそわけしてくれる。",
+"img": "aki_momijimanjuukojika"
+},
+{
+"name": "ほしがきこざる",
+"season": "あき",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "ほしがきを干すのが上手なこざる。\nできあがるまで、じっとがまん。",
+"img": "aki_hoshigakikozaru"
+},
+{
+"name": "ねいろすずむし",
+"season": "あき",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "お茶会で、すずしい音をかなでるすずむし。\nアンコールには、なかなかこたえない。",
+"img": "aki_neirosuzumushi"
+},
+{
+"name": "くりおこわうりぼう",
+"season": "あき",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "栗おこわのにおいに、さそわれてきたうりぼう。\nおかわりは、3回まで。",
+"img": "aki_kuriokowauribou"
+},
+{
+"name": "きんもくせいおおかみ",
+"season": "あき",
+"kind": "なかま",
+"acorn": "3",
+"power": 3,
+"text": "きんもくせいの香りをまとった、おおかみ。\n月の夜だけ、しずかにお茶会にあらわれる。",
+"img": "aki_kinmokuseiookami"
+},
+{
+"name": "おしるこラッコ",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "おしるこのおわんを、おなかにのせたラッコ。\nおもちがのびると、とてもうれしそう。",
+"img": "fuyu_oshirukorakko"
+},
+{
+"name": "ゆずゆシマエナガ",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "ゆずが大好きな、まっ白なシマエナガ。\nゆず湯の日は、ずっとぷかぷか。",
+"img": "fuyu_yuzuyushimaenaga"
+},
+{
+"name": "あまざけおこじょ",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "あまざけで、ほっこりあたたまるおこじょ。\nほっぺが、ほんのり赤くなる。",
+"img": "fuyu_amazakeokojo"
+},
+{
+"name": "やきもちハリセンボン",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "おもちと、いっしょにふくらむハリセンボン。\nふくらみすぎに、ちゅうい。",
+"img": "fuyu_yakimochiharisenbon"
+},
+{
+"name": "かがみもちしばいぬ",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "2",
+"power": 3,
+"text": "かがみもちのてっぺんに乗りたがる子犬。\nお正月の、いちばんのにぎやかし。",
+"img": "fuyu_kagamimochishibainu"
+},
+{
+"name": "げんまいちゃむささび",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "1",
+"power": 1,
+"text": "玄米茶のお米をあつめる、むささび。\n木から木へ、ふわっと配達。",
+"img": "fuyu_genmaichamusasabi"
+},
+{
+"name": "いろりカピバラ",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "1",
+"power": 2,
+"text": "いろりのそばが、いちばんすきなカピバラ。\nお湯がわくまで、ずっとうとうと。",
+"img": "fuyu_irorikapibara"
+},
+{
+"name": "まいづる",
+"season": "ふゆ",
+"kind": "なかま",
+"acorn": "3",
+"power": 4,
+"text": "お正月の空をまう、白いつる。\n羽をひろげると、空がぱっと明るくなる。",
+"img": "fuyu_maizuru"
+},
+{
 "name": "さくらうさぎ",
 "season": "はる",
 "kind": "なかま",
