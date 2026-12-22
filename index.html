@@ -39,6 +39,7 @@ body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 #lang button.on{background:var(--ink);color:#fff}
 .gloss{background:#eef6ea;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left;font-size:13px;line-height:1.5}
 .gloss div+div{margin-top:4px}
+#nmin{font:inherit;font-size:16px;width:min(280px,90%);padding:10px 12px;border:2px solid #cbb9a4;border-radius:12px;margin:4px 0 14px;text-align:center;color:inherit;background:#fff}
 /* タイトル */
 #cover{margin:8px 0 0;line-height:0}
 #cover img{width:100%;height:auto;border-radius:18px;box-shadow:0 3px 12px #0002}
@@ -844,8 +845,14 @@ function drawBuilder(){
   app.querySelectorAll(".tabs button").forEach(el=>el.onclick=()=>{ b.tab = el.dataset.tab; b.msg=""; drawBuilder(); });
   const $ = id => document.getElementById(id);
   $("brename").onclick = ()=>{
-    const v = prompt(L("デッキの名前（16文字まで）","Deck name (up to 16 characters)"), dname(b.name));
-    if(v && v.trim()){ b.name = v.trim().slice(0,16); b.dirty = true; drawBuilder(); }
+    // prompt() は itch.io・PLiCy のわく（iframe）の中だと出ないので、自前のまどで聞く
+    showModal(`<p><b>${L("デッキの名前","Deck name")}</b><br><span class="small">${L("16文字まで","Up to 16 characters")}</span></p>
+      <input id="nmin" maxlength="16" autocomplete="off" value="${esc(dname(b.name))}">
+      <div class="row" style="justify-content:center"><button id="mno">${L("やめる","Cancel")}</button><button class="main" id="myes">${L("けってい","OK")}</button></div>`);
+    const inp = $("nmin"), ok = ()=>{ const v = inp.value.trim().slice(0,16); closeModal(); if(v){ b.name = v; b.dirty = true; drawBuilder(); } };
+    inp.focus(); inp.select();
+    inp.onkeydown = e=>{ if(e.key==="Enter" && !e.isComposing) ok(); };   // 変換中の Enter では決定しない
+    $("mno").onclick = closeModal; $("myes").onclick = ok;
   };
   $("bsave").onclick = ()=>{
     const ds = loadDecks();
