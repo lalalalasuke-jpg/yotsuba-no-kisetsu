@@ -224,7 +224,7 @@ const nS=(g,s)=>g.garden.filter(c=>c.season===s).length;
 const hS=(g,s)=>g.garden.filter(c=>c.season===s).reduce((a,c)=>a+heart(c),0);
 const tot=g=>g.garden.reduce((a,c)=>a+heart(c),0);
 const WISHES = [];
-[["はる","お花見しよう","春らんまん","Let's Have a Hanami","Spring in Full Bloom"],["なつ","夏祭りにいこう","ひまわり畑","Off to the Summer Festival","Sunflower Field"],
+[["はる","お花見しよう","春らんまん","Let's Enjoy Hanami","Spring in Full Bloom"],["なつ","夏祭りにいこう","ひまわり畑","Off to the Summer Festival","Sunflower Field"],
  ["あき","お月見しよう","みのりの秋","Let's Watch the Moon","Autumn Harvest"],["ふゆ","こたつでぬくぬく","雪の日のあそび","Cozy in the Kotatsu","Snow Day Fun"]].forEach(([s,a,b,ea,eb])=>{
   const e = WORD_EN[s];
   WISHES.push({n:a,en:ea,et:`2 ${e} friends in the garden`,s,p:2,t:`庭に${s}のなかまが2人`,f:g=>nS(g,s)>=2});
@@ -234,17 +234,17 @@ WISHES.push(
  {n:"にぎやかなお庭",en:"A Lively Garden",et:"The garden is full, with 5 friends",p:2,t:"庭が5人でいっぱい",f:g=>g.garden.length>=5},
  {n:"ちいさななかよし",en:"Little Pals",et:"3 friends with 2 hearts or fewer",p:2,t:"ハート2以下のなかまが3人",f:g=>g.garden.filter(c=>heart(c)<=2).length>=3},
  {n:"季節のパレード",en:"Season Parade",et:"Friends from 3 different seasons",p:2,t:"3つの季節のなかまがいる",f:g=>new Set(g.garden.map(c=>c.season)).size>=3},
- {n:"ハートいっぱい",en:"Full of Heart",et:"3 added hearts (+1 marks) in the garden",p:2,t:"ハートのしるしが3つ",f:g=>g.garden.reduce((a,c)=>a+(c.mark||0),0)>=3},
+ {n:"ハートいっぱい",en:"Full of Heart",et:"3 added hearts (the + numbers) in the garden",p:2,t:"ハートのしるしが3つ",f:g=>g.garden.reduce((a,c)=>a+(c.mark||0),0)>=3},
  {n:"おおきな花束",en:"A Big Bouquet",et:"20 or more hearts in the garden",p:3,t:"庭のハート合計が20以上",f:g=>tot(g)>=20},
- {n:"おでかけのしたく",en:"Ready to Go Out",et:"3 Tools or Events used so far",p:2,t:"どうぐ・できごとを合計3枚つかった",f:g=>g.usedTotal>=3},
+ {n:"おでかけのしたく",en:"Ready to Go Out",et:"3 Tools or Events used in total",p:2,t:"どうぐ・できごとを合計3枚つかった",f:g=>g.usedTotal>=3},
  {n:"三きょうだい",en:"Three of a Kind",et:"3 friends from the same season",p:3,t:"同じ季節のなかまが3人",f:g=>SEASONS.some(s=>nS(g,s)>=3)},
  {n:"ようせいに会いたい",en:"Meet a Fairy",et:"A Fairy is in the garden",p:3,t:"ようせいが庭にいる",f:g=>g.garden.some(c=>c.kind==="ようせい")},
- {n:"どんぐりひろい",en:"Acorn Gathering",et:"8 or more acorns in the garden (gold ones don't count)",sp:1,p:2,t:"庭のどんぐりが合計8つ以上（金は数えない）",f:g=>g.garden.reduce((a,c)=>a+acorn(c),0)>=8},
+ {n:"どんぐりひろい",en:"Acorn Gathering",et:"8 or more acorns in the garden (gold acorns don't count)",sp:1,p:2,t:"庭のどんぐりが合計8つ以上（金は数えない）",f:g=>g.garden.reduce((a,c)=>a+acorn(c),0)>=8},
  {n:"つつましいお庭",en:"A Modest Garden",et:"4 or more friends with 5 acorns or fewer in total",sp:1,p:3,t:"庭に4人以上いて、どんぐりは合計5つ以下",f:g=>g.garden.length>=4&&g.garden.reduce((a,c)=>a+acorn(c),0)<=5},
  {n:"ちいさなハート",en:"Small Hearts",et:"3 or more friends, all with 3 hearts or fewer",sp:1,p:3,t:"庭に3人以上いて、全員ハート3以下",f:g=>g.garden.length>=3&&g.garden.every(c=>heart(c)<=3)},
  {n:"きらきら",en:"Sparkle",et:"A 3-acorn friend is in the garden",sp:1,p:2,t:"どんぐり3つのなかまが庭にいる",f:g=>g.garden.some(c=>acorn(c)===3)},
  {n:"みんなおそろい",en:"All Matching",et:"4 friends with 1 acorn",sp:1,p:3,t:"どんぐり1つのなかまが4人",f:g=>g.garden.filter(c=>c.kind==="なかま"&&acorn(c)===1).length>=4},
- {n:"でこぼこコンビ",en:"Odd Couple",et:"A friend with 1 heart and a friend with 4 or more",sp:1,p:2,t:"ハート1のなかまと、ハート4以上のなかまがいる",f:g=>g.garden.some(c=>heart(c)===1)&&g.garden.some(c=>heart(c)>=4)},
+ {n:"でこぼこコンビ",en:"Odd Couple",et:"A friend with 1 heart and a friend with 4 or more hearts",sp:1,p:2,t:"ハート1のなかまと、ハート4以上のなかまがいる",f:g=>g.garden.some(c=>heart(c)===1)&&g.garden.some(c=>heart(c)>=4)},
  {n:"ぴったり",en:"Just Right",et:"Exactly 12 hearts in the garden",sp:1,p:3,t:"庭のハート合計がちょうど12",f:g=>tot(g)===12},
 );
 
@@ -286,7 +286,7 @@ function startSeason(){
   const mini = (cs,none) => cs.length ? `<div class="mini">${cs.map(c=>cardHTML(c,{badge:true})).join("")}</div>` : `<div class="small">${none}</div>`;
   const ask = () => {
   showModal(`<h2>${L(`${sn}のおねがいをえらぼう`,`Choose a Wish for ${sn}`)}</h2>
-    <p class="small">${L("どちらか1つ。季節のおわりにかなっていたら、よつばの葉が1枚","Pick one. If it has come true when the season ends, you get 1 clover leaf.")}</p>
+    <p class="small">${L("どちらか1つ。季節のおわりにかなっていたら、よつばの葉が1枚","Pick one. If it's true when the season ends, you get 1 clover leaf.")}</p>
     <div class="wopts">${opts.map((w,i)=>`<button class="wopt" data-i="${i}"><div class="nm">${wn(w)}</div><div>${wt(w)}</div>
       ${w.f(G)?`<div class="small">✅ ${L("いまのお庭でかなってる","Already true in your garden")}</div>`:""}</button>`).join("")}</div>
     <div class="mlab">${L("いまのお庭","Your garden")} (${G.garden.length}/${GARDEN})</div>${mini(G.garden,L("まだだれもいないよ","No one is here yet"))}
@@ -330,9 +330,9 @@ function useTool(c){
     const n = Math.min(e[1], G.garden.length);
     pickFrom(G.garden, n, L(`ハート＋${e[2]}するなかまを${n}人えらんでね`,`Choose ${pl(n,"friend")} to get +${pl(e[2],"heart")}`), xs=>{ xs.forEach(x=>x.mark+=e[2]); done(list_(xs)+L(` ＋${e[2]}`,` +${e[2]}`)); }, false);
   } else if(t==="season_all"){
-    const xs = G.garden.filter(x=>x.season===e[1]); xs.forEach(x=>x.mark++); done(L(`${e[1]}のなかま${xs.length}人に＋1`,`+1 to ${pl(xs.length,W(e[1])+" friend")}`));
+    const xs = G.garden.filter(x=>x.season===e[1]); xs.forEach(x=>x.mark++); done(L(`${e[1]}のなかま${xs.length}人に＋1`,`+1 heart to ${pl(xs.length,W(e[1])+" friend")}`));
   } else if(t==="all"){
-    G.garden.forEach(x=>x.mark++); done(L(`なかま${G.garden.length}人に＋1`,`+1 to ${pl(G.garden.length,"friend")}`));
+    G.garden.forEach(x=>x.mark++); done(L(`なかま${G.garden.length}人に＋1`,`+1 heart to ${pl(G.garden.length,"friend")}`));
   } else if(t==="season_one"){
     const xs = G.garden.filter(x=>x.season===e[1]);
     if(!xs.length) return toast(L(`庭に${e[1]}のなかまがいないと使えないよ`,`You need ${e[1]==="あき"?"an":"a"} ${W(e[1])} friend in the garden to use this`));
@@ -367,7 +367,7 @@ function useTool(c){
 function endTurn(){
   if(G.hand.length > HAND_MAX){
     const n = G.hand.length - HAND_MAX;
-    pickFrom(G.hand, n, L(`手札は7枚まで。捨てるカードを${n}枚えらんでね`,`You can keep 7 cards. Choose ${pl(n,"card")} to discard`), xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(L(`${list_(xs)} を捨てた`,`Discarded ${list_(xs)}`)); endTurn(); }, true, true);
+    pickFrom(G.hand, n, L(`手札は7枚まで。捨てるカードを${n}枚えらんでね`,`Your hand limit is 7 cards. Choose ${pl(n,"card")} to discard`), xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(L(`${list_(xs)} を捨てた`,`Discarded ${list_(xs)}`)); endTurn(); }, true, true);
     return;
   }
   if(G.turn < TURNS){ startTurn(); return; }
@@ -438,7 +438,7 @@ function renderTitle(){
      <p class="small">${L(`はる→なつ→あき→ふゆ→はる。季節ごとに3回の番で、なかまを庭に出してハートを集めよう。<br>
      季節のおわりに「おねがい」をかなえると、よつばの葉が1枚。4枚そろえばクリア！<br>
      20まいのデッキで、手札5枚からスタート。`,`Spring, Summer, Autumn, Winter, and Spring again. You have 3 turns each season to invite friends to your garden and gather hearts.<br>
-     Make a Wish come true by the end of the season to get a clover leaf. Collect 4 leaves to win!<br>
+     If your Wish is true when the season ends, you get a clover leaf. Collect 4 leaves to win!<br>
      You start with a 20-card deck and 5 cards in hand.`)}</p>
      ${z.gift?"":`<div class="giftbox">🎁 ${L(`<b>はじめてのひとへ</b><br>チュートリアルをおわると、パックを<b>${GIFT}つ</b>プレゼント！`,`<b>New here?</b><br>Finish the tutorial to get <b>${GIFT} packs</b> as a gift!`)}<br><button class="main" id="gotut">${L("チュートリアルをやる","Play the tutorial")}</button></div>`}
      <div class="row" style="justify-content:center"><button class="${z.gift?"main":""}" id="goplay">${L("あそぶ（デッキをえらぶ）","Play (choose a deck)")}</button><button id="gorules">${L("あそびかた","How to play")}</button>${L("",'<button id="gogl">Glossary</button>')}</div></div>
@@ -561,8 +561,8 @@ function showRules(){
   const sec = (h,t) => `<p style="margin:10px 0"><b>${h}</b><br>${t}</p>`;
   showModal(`<h2>${L("あそびかた","How to Play")}</h2><div style="text-align:left;font-size:14px;line-height:1.7">
    ${sec(L("🍀 めざすこと","🍀 Goal"),L("はる→なつ→あき→ふゆ→はるの1年で、よつばの葉を4枚あつめたらクリア！","Play one year: Spring, Summer, Autumn, Winter, and Spring again. Collect 4 clover leaves to win!"))}
-   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and you can keep 7 cards in hand."))}
-   ${sec(L("🌸 季節のおわり","🌸 End of the season"),L("おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。","If the Wish has come true, you get 1 <b>clover leaf</b>.<br>Hearts of friends from the current season become <b>Season Points</b>. Friends stay in the garden for the next season."))}
+   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and your hand limit is 7 cards."))}
+   ${sec(L("🌸 季節のおわり","🌸 End of the season"),L("おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。","If the Wish is true at that moment, you get 1 <b>clover leaf</b>.<br>Hearts of friends from the current season become <b>Season Points</b>. Friends stay in the garden for the next season."))}
    ${sec(L("⭐ 1年のおわり","⭐ End of the year"),L("旬ポイント＋お庭のみんなのハートが得点。4つの季節のなかまがそろっていたら＋5点。","Your score is your Season Points plus all hearts in the garden. Get +5 if you have friends from all 4 seasons."))}
    ${sec(L("🎚 むずかしさ","🎚 Difficulty"),L("やさしい：おねがいを2つから選べる<br>ふつう：おねがいは1つ<br>むずかしめ：さいしょのはるはおねがいなし。のこり4つを全部かなえる","Easy: choose 1 of 2 Wishes each season<br>Normal: you get 1 Wish each season<br>Hard: no Wish in the first Spring, so all 4 others must come true"))}
    ${sec(L("🎁 パック","🎁 Packs"),L(`遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。<br>当てたカードで、じぶんのデッキが組めるよ。`,
@@ -587,7 +587,7 @@ const TUT_STEPS = [
  {say:"こんにちは、さくらうさぎだよ！<br>はるのお庭で、いっしょに遊びかたをおぼえよう。",
   en:"Hi, I'm Sakura Bunny!<br>Let's learn how to play together in the spring garden.", next:1},
  {say:"これが<b>おねがい</b>。季節のおわりにかなっていると、<b>よつばの葉</b>がもらえるよ。<br>こんどは「はるのなかまが2人」だね。",
-  en:"This is a <b>Wish</b>. If it has come true when the season ends, you get a <b>clover leaf</b>.<br>This one asks for 2 Spring friends.", at:"#wish", next:1},
+  en:"This is a <b>Wish</b>. If it's true when the season ends, you get a <b>clover leaf</b>.<br>This one asks for 2 Spring friends.", at:"#wish", next:1},
  {say:"下にならんでいるのが手札。<br>まずは、わたしをタップしてみて！",
   en:"The cards at the bottom are your hand.<br>First, try tapping me!", at:handAt("さくらうさぎ"), ok:modalOn},
  {say:"「庭に出す」をおしてね。",
@@ -621,7 +621,7 @@ const TUT_STEPS = [
  {say:"番を3回したら、季節のおわり。<br>どうなるかな？",
   en:"After 3 turns, the season ends.<br>Let's see what happens!", at:"#end", ok:modalOn},
  {say:"はるのなかまのハートが<b>旬ポイント</b>になって、<b>よつばの葉</b>ももらえたよ！",
-  en:"The hearts of your Spring friends became <b>Season Points</b>, and you got a <b>clover leaf</b>, too!", at:"#mnext", ok:()=>!modalOn()},
+  en:"Your Spring friends' hearts became <b>Season Points</b>, and you got a <b>clover leaf</b> too!", at:"#mnext", ok:()=>!modalOn()},
 ];
 function startTut(){
   closeModal(); UI.pick = null; UI.screen = "tut";
@@ -833,7 +833,7 @@ function drawBuilder(){
   app.querySelectorAll(".tabs button").forEach(el=>el.onclick=()=>{ b.tab = el.dataset.tab; b.msg=""; drawBuilder(); });
   const $ = id => document.getElementById(id);
   $("brename").onclick = ()=>{
-    const v = prompt(L("デッキの名前（16文字まで）","Deck name (up to 16 letters)"), dname(b.name));
+    const v = prompt(L("デッキの名前（16文字まで）","Deck name (up to 16 characters)"), dname(b.name));
     if(v && v.trim()){ b.name = v.trim().slice(0,16); b.dirty = true; drawBuilder(); }
   };
   $("bsave").onclick = ()=>{
