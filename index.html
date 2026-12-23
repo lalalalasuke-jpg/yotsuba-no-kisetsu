@@ -86,6 +86,7 @@ body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 #modal .list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
 .picked{min-height:5.2em;background:#fff3d6;border-radius:12px;padding:8px 10px;margin:8px 0;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
 .picked>br{display:none}
+.over{color:#c0563b}
 .stars{font-size:30px;letter-spacing:4px}
 table.sum{margin:8px auto;border-collapse:collapse;font-size:14px}
 table.sum td{padding:3px 8px;border-bottom:1px dotted #0002;text-align:left}
@@ -607,7 +608,7 @@ function render(){
         let cls = c.season===s?"":""; if(pick&&pick.from.includes(c)) cls = pick.sel.includes(c)?"sel":"can"; else if(pick) cls="dim";
         return cardHTML(c,{badge:true,cls});}).join("")}</div></div>
    <div id="hint">${pick?pick.msg:hintText()}</div>
-   <div class="panel"><div class="small" style="margin-bottom:4px">${L("手札","Hand")} (${G.hand.length})</div>
+   <div class="panel"><div class="small" style="margin-bottom:4px">${L("手札","Hand")} (${G.hand.length>HAND_MAX?`<b class="over">${G.hand.length}</b>`:G.hand.length}/${HAND_MAX})</div>
      <div id="hand">${G.hand.map(c=>{let cls=""; if(pick&&pick.from.includes(c)) cls=pick.sel.includes(c)?"sel":"can"; else if(pick) cls="dim";
         return cardHTML(c,{badge:true,cls});}).join("")||`<span class="small">${L("なし","None")}</span>`}</div></div>
    <details class="panel"><summary class="small">${L("ログ","Log")}</summary><div id="log">${G.log.slice(0,60).join("<br>")}</div></details>`;
@@ -635,7 +636,8 @@ function render(){
   });
 }
 function hintText(){
-  const rf = G.refilled ? L("🔄 捨て札をまぜて、山札にもどしたよ。<br>","🔄 The discard pile was shuffled back into the deck.<br>") : "";
+  const rf = (G.refilled ? L("🔄 捨て札をまぜて、山札にもどしたよ。<br>","🔄 The discard pile was shuffled back into the deck.<br>") : "")
+    + (G.hand.length>HAND_MAX ? `<b class="over">${L(`✋ 手札が${G.hand.length}枚あるよ。番のおわりに${HAND_MAX}枚をこえていたら、捨てるカードをえらんでね`,`✋ You have ${G.hand.length} cards. If you still have more than ${HAND_MAX} when your turn ends, you will choose what to discard`)}</b><br>` : "");
   if(LANG==="en") return rf+`Turn ${G.turn}: ${canPlayMate()?"you can play a friend":"friend played"} / ${canUseTool()?"you can use a Tool or Event":"Tool or Event used"}. Tap a card`;
   const m = canPlayMate()?"なかまを出せる":"なかまは出した", t = canUseTool()?"どうぐ・できごとを使える":"どうぐは使った";
   return rf+`${G.turn}回目の番：${m}／${t}。カードをタップしてね`;
@@ -685,7 +687,7 @@ function showRules(){
   const sec = (h,t) => `<p style="margin:10px 0"><b>${h}</b><br>${t}</p>`;
   showModal(`<h2>${L("あそびかた","How to Play")}</h2><div style="text-align:left;font-size:14px;line-height:1.7">
    ${sec(L("🍀 めざすこと","🍀 Goal"),L("はる→なつ→あき→ふゆ→はるの1年で、よつばの葉を4枚あつめたらクリア！","Play one year: Spring, Summer, Autumn, Winter, and Spring again. Collect 4 clover leaves to win!"))}
-   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。<br>山札がなくなったら、捨て札をまぜて山札にもどすよ。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and your hand limit is 7 cards.<br>When the deck runs out, the discard pile is shuffled back in."))}
+   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで（番のおわりにこえていたら、捨てるカードをえらぶよ）。<br>山札がなくなったら、捨て札をまぜて山札にもどすよ。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and your hand limit is 7 cards (if you have more when your turn ends, choose what to discard).<br>When the deck runs out, the discard pile is shuffled back in."))}
    ${sec(L("🌸 季節のおわり","🌸 End of the season"),L("おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。","If the Wish is true at that moment, you get 1 <b>clover leaf</b>.<br>Hearts of friends from the current season become <b>Season Points</b>. Friends stay in the garden for the next season."))}
    ${sec(L("⭐ 1年のおわり","⭐ End of the year"),L("旬ポイント＋お庭のみんなのハートが得点。4つの季節のなかまがそろっていたら＋5点。","Your score is your Season Points plus all hearts in the garden. Get +5 if you have friends from all 4 seasons."))}
    ${sec(L("🎚 むずかしさ","🎚 Difficulty"),L("やさしい：おねがいを2つから選べる<br>ふつう：おねがいは1つ<br>むずかしめ：さいしょのはるはおねがいなし。のこり4つを全部かなえる","Easy: choose 1 of 2 Wishes each season<br>Normal: you get 1 Wish each season<br>Hard: no Wish in the first Spring, so all 4 others must come true"))}
