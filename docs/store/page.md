@@ -114,11 +114,12 @@ X: @lalakurosoft
 
 日本語（URL は PLiCy のものに入れかえる）:
 ```text
+メリークリスマス🎄
 新作ゲーム「よつばの季節」🍀
 
 四季のなかまをお庭によんで、よつばの葉を4枚あつめる、ほのぼのひとり用カードゲーム🐰🐸
-カードは123種類！パックをひらいて、じぶんのデッキも組めます。
-ブラウザですぐ遊べます！
+123種類のカードを集めて、じぶんのデッキも組めます。
+ブラウザで遊べます！
 ▶ （URL）
 
 #フリーゲーム #PLiCy #カードゲーム
@@ -126,6 +127,7 @@ X: @lalakurosoft
 
 英語（返信につなげる用、URL は itch.io のものに入れかえる）:
 ```text
+Merry Christmas! 🎄
 New game: Clover Seasons 🍀
 
 Invite friends of the four seasons to your garden and collect 4 clover leaves. A cozy solo card game with 123 cards to collect. Play in your browser (EN/JP).
