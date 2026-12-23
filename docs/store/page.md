@@ -33,6 +33,7 @@ PLiCy は「日本語」の枠だけ、itch.io は「English」と「日本語�
 ・さくらうさぎが教えてくれるチュートリアルつき（おわるとパックを6つプレゼント）
 ・カードは123種類。ぜんぶ絵つき
 ・遊ぶとパックがもらえて、ずかんがうまっていきます
+・ダブったカードは「どんぐり」になって、持っていないカードと交換できます
 ・当てたカードで、じぶんのデッキが組めます（おすすめデッキなら、すぐ遊べます）
 ・むずかしさは3つ。のんびり遊びたい人は「やさしい」で
 ・季節がかわると、BGM もかわります（音は 🔊 のボタンで消せます）
@@ -60,6 +61,7 @@ If your Wish is true when the season ends, you get a clover leaf. Collect 4 leav
 - A short tutorial with Sakura Bunny (finish it to get 6 card packs)
 - 123 illustrated cards to collect
 - Play to earn packs and fill your collection
+- Duplicate cards turn into acorns, which you can trade for cards you're missing
 - Build your own decks with the cards you find, or start right away with a starter deck
 - Three difficulty levels, including a relaxed Easy mode
 - Many cards feature Japanese sweets, tea, and seasonal events, with a glossary to explain them

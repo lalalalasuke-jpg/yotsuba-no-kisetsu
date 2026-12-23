@@ -183,6 +183,18 @@ body.en .pack.p2 .body{background-image:url(img/pack2_en_body.webp)}
 .sparks i{position:absolute;font-style:normal;font-size:16px;animation:spark 1s ease-out forwards}
 @keyframes spark{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
 /* ===== ずかん ===== */
+.ac{width:1.25em;height:1.25em;vertical-align:-.25em;margin:0 1px}
+.nutbox{display:flex;align-items:center;gap:6px;background:#fff3d6;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:17px;line-height:1.4}
+.nutbox .ac{flex:none;width:26px;height:26px}
+.zk .cell[data-trade]{cursor:pointer}
+.zk .unk .cost{font-size:12px;opacity:.75}
+.zk .unk.can{background:#fff3d6;outline:2px solid #e2b04a;color:#7a5a2a}
+.zk .unk.can .cost{opacity:1;font-weight:bold}
+#modal .big.blur .card{pointer-events:none}
+#modal .big.blur img{filter:blur(9px) saturate(.8)}
+#modal .big.unblur img{animation:unblur 1.1s ease-out}
+@keyframes unblur{from{filter:blur(9px) saturate(.8)}to{filter:none}}
+.newtag.dup{background:#fff3d6;color:#7a5a2a;box-shadow:0 1px 2px #0003}
 .zk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .zk .cell{position:relative}
 .zk .cell .cnt{position:absolute;right:3px;bottom:3px;background:#fff;border-radius:999px;font-size:11px;font-weight:bold;padding:0 6px;box-shadow:0 1px 2px #0003}
@@ -363,7 +375,13 @@ function newGame(level, names){
   startSeason();
 }
 function log(t){ G.log.unshift(t); }
-function draw(n=1){ for(let i=0;i<n;i++){ if(G.deck.length) G.hand.push(G.deck.pop()); } }
+// 山札がなくなったら、捨て札をまぜて山札にもどす（12/23 ららすけ案。手札5＋15回引く＝20まいで、引くカードを使うと足りなくなっていた）
+function refill(){
+  if(G.deck.length || !G.discard.length) return;
+  G.deck = shuffle(G.discard); G.discard = []; G.deck.forEach(c=>{ c.mark = 0; });
+  G.refilled = true; log(L("山札がなくなったので、捨て札をまぜて山札にもどした","The deck ran out, so the discard pile was shuffled back in"));
+}
+function draw(n=1){ let k=0; for(let i=0;i<n;i++){ refill(); if(G.deck.length){ G.hand.push(G.deck.pop()); k++; } } return k; }
 function wishPool(season){
   return WISHES.filter(w=>(w.s===season||!w.s) && !w.sp);   // 特殊なおねがいは2人用だけ（ひとり用に入れるとむずかしめでクリア5%）
 }
@@ -392,6 +410,7 @@ function startSeason(){
   ask();
 }
 function startTurn(){
+  G.refilled = false;
   G.turn++; G.matePlayed=0; G.toolPlayed=0; G.extraMate=0; se("draw", 0.08);
   draw(); log(L(`${G.turn}回目の番：1枚引いた`,`Turn ${G.turn}: drew 1 card`));
   render();
@@ -436,6 +455,7 @@ function useTool(c){
     pickFrom(G.garden, 1, L("ハートをふやすなかまをえらんでね（ふゆのなかまなら＋2）","Choose a friend to get +1 heart (+2 for a Winter friend)"), ([x])=>{ const v = x.season==="ふゆ"?2:1; x.mark+=v; done(L(`${x.name} ＋${v}`,`${x.en} +${v}`)); }, false);
   } else if(t==="search_nakama" || t==="search_kind" || t==="search_name"){
     const ok = t==="search_nakama" ? x=>x.kind==="なかま"&&x.season===e[1] : t==="search_kind" ? x=>x.kind===e[1] : x=>x.name===e[1];
+    refill();
     const i = G.deck.findIndex(ok);
     if(i<0){ done(L("見つからなかった…","found nothing...")); return; }
     const [x] = G.deck.splice(i,1); G.hand.push(x); shuffle(G.deck); done(L(`${x.name} を手札に`,`${x.en} joined your hand`));
@@ -574,7 +594,7 @@ function render(){
       const lg = G.seasonLog[i]; const cls = i===G.si?"now":(i<G.si?"done":"");
       return `<div class="k-${x} ${cls}">${MARK[x]}${W(x)}<div class="leaf">${lg?(lg.ok?"🍀":(lg.wish?"・":"")):(i===G.si?`${G.turn}/${TURNS}`:"")}</div></div>`;}).join("")}</div>
    <div class="row small" style="justify-content:space-between;margin:6px 2px">
-     <span>${L(`得点 <b>${G.score}</b>（いまの旬 ${shun}）`,`Score <b>${G.score}</b> (this season ${shun})`)}</span><span>${L("よつばの葉","Leaves")} <b>${G.leaves}</b></span><span>${L("山札","Deck")} ${G.deck.length}</span></div>
+     <span>${L(`得点 <b>${G.score}</b>（いまの旬 ${shun}）`,`Score <b>${G.score}</b> (this season ${shun})`)}</span><span>${L("よつばの葉","Leaves")} <b>${G.leaves}</b></span><span>${L("山札","Deck")} ${G.deck.length}${L("・捨て札"," · Discard")} ${G.discard.length}</span></div>
    <div class="panel ${wishOk?"ok":""}" id="wish">${G.wish?`<div class="small">${L(`${s}のおねがい`,`${W(s)} Wish`)}</div>
       <div class="nm">${wn(G.wish)}</div><div>${wt(G.wish)}</div><div class="small">${wishOk?L("✅ いまかなってる！季節のおわりまでこのままなら葉っぱ1枚","✅ It's true now! Keep it until the season ends to get 1 leaf"):L("まだかなってないよ","Not yet")}</div>`
       :`<div class="small">${G.choosing?L("おねがいをえらんでね","Choose a Wish"):L("じゅんびの季節（おねがいなし）","A season to prepare (no Wish)")}</div>`}</div>
@@ -611,9 +631,10 @@ function render(){
   });
 }
 function hintText(){
-  if(LANG==="en") return `Turn ${G.turn}: ${canPlayMate()?"you can play a friend":"friend played"} / ${canUseTool()?"you can use a Tool or Event":"Tool or Event used"}. Tap a card`;
+  const rf = G.refilled ? L("🔄 捨て札をまぜて、山札にもどしたよ。<br>","🔄 The discard pile was shuffled back into the deck.<br>") : "";
+  if(LANG==="en") return rf+`Turn ${G.turn}: ${canPlayMate()?"you can play a friend":"friend played"} / ${canUseTool()?"you can use a Tool or Event":"Tool or Event used"}. Tap a card`;
   const m = canPlayMate()?"なかまを出せる":"なかまは出した", t = canUseTool()?"どうぐ・できごとを使える":"どうぐは使った";
-  return `${G.turn}回目の番：${m}／${t}。カードをタップしてね`;
+  return rf+`${G.turn}回目の番：${m}／${t}。カードをタップしてね`;
 }
 // 何枚かえらぶ（庭・手札）。listMode=true ならまどべでえらぶ
 function pickFrom(from, n, msg, cb, mustChoose, listMode){
@@ -658,12 +679,12 @@ function showRules(){
   const sec = (h,t) => `<p style="margin:10px 0"><b>${h}</b><br>${t}</p>`;
   showModal(`<h2>${L("あそびかた","How to Play")}</h2><div style="text-align:left;font-size:14px;line-height:1.7">
    ${sec(L("🍀 めざすこと","🍀 Goal"),L("はる→なつ→あき→ふゆ→はるの1年で、よつばの葉を4枚あつめたらクリア！","Play one year: Spring, Summer, Autumn, Winter, and Spring again. Collect 4 clover leaves to win!"))}
-   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and your hand limit is 7 cards."))}
+   ${sec(L("🃏 番（1つの季節に3回）","🃏 Your turn (3 per season)"),L("はじめに1枚引く。それから、なかまを<b>1人</b>お庭に出せて、どうぐかできごとを<b>1枚</b>使えるよ。<br>お庭は5人まで（ようせいは1人まで）、手札は7枚まで。<br>山札がなくなったら、捨て札をまぜて山札にもどすよ。","Draw 1 card. Then you may play <b>1 friend</b> to the garden and use <b>1 Tool or Event</b>.<br>The garden holds 5 friends (only 1 Fairy), and your hand limit is 7 cards.<br>When the deck runs out, the discard pile is shuffled back in."))}
    ${sec(L("🌸 季節のおわり","🌸 End of the season"),L("おねがいがかなっていたら、<b>よつばの葉</b>が1枚。<br>お庭にいる「いまの季節」のなかまのハートが、<b>旬ポイント</b>になるよ。なかまは、つぎの季節もお庭にのこるよ。","If the Wish is true at that moment, you get 1 <b>clover leaf</b>.<br>Hearts of friends from the current season become <b>Season Points</b>. Friends stay in the garden for the next season."))}
    ${sec(L("⭐ 1年のおわり","⭐ End of the year"),L("旬ポイント＋お庭のみんなのハートが得点。4つの季節のなかまがそろっていたら＋5点。","Your score is your Season Points plus all hearts in the garden. Get +5 if you have friends from all 4 seasons."))}
    ${sec(L("🎚 むずかしさ","🎚 Difficulty"),L("やさしい：おねがいを2つから選べる<br>ふつう：おねがいは1つ<br>むずかしめ：さいしょのはるはおねがいなし。のこり4つを全部かなえる","Easy: choose 1 of 2 Wishes each season<br>Normal: you get 1 Wish each season<br>Hard: no Wish in the first Spring, so all 4 others must come true"))}
-   ${sec(L("🎁 パック","🎁 Packs"),L(`遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。<br>当てたカードで、じぶんのデッキが組めるよ。`,
-     `Finish a year to get ${REWARD.play}. Clearing gives +${REWARD.clear}, clearing with 3 stars another +${REWARD.star3}, and clearing on Hard another +${REWARD.hard}.<br>Build your own decks with the cards you find.`))}</div>
+   ${sec(L("🎁 パック","🎁 Packs"),L(`遊びきると${REWARD.play}つ。クリアで＋${REWARD.clear}、三つ星のクリアならさらに＋${REWARD.star3}、むずかしめのクリアならさらに＋${REWARD.hard}。<br>当てたカードで、じぶんのデッキが組めるよ。<br>ダブったカードはどんぐり${ACORN}になって、ずかんで、持っていないカードと交換できるよ。`,
+     `Finish a year to get ${REWARD.play}. Clearing gives +${REWARD.clear}, clearing with 3 stars another +${REWARD.star3}, and clearing on Hard another +${REWARD.hard}.<br>Build your own decks with the cards you find.<br>Duplicates turn into acorns ${ACORN}. Trade them in your collection for cards you're missing.`))}</div>
    <div class="row" style="justify-content:center">${G?"":`<button id="rtut">${L("チュートリアルをやる","Play the tutorial")}</button>`}<button class="main" id="mclose">${L("とじる","Close")}</button></div>`);
   document.getElementById("mclose").onclick = closeModal;
   if(!G) document.getElementById("rtut").onclick = startTut;
@@ -671,7 +692,7 @@ function showRules(){
 function showModal(html){ document.getElementById("mbox").innerHTML = html; document.getElementById("modal").classList.add("on"); }
 function closeModal(){ document.getElementById("modal").classList.remove("on"); }
 let toastT;
-function toast(t){ se("miss"); const h=document.getElementById("hint"); if(h){ h.textContent="⚠ "+t; clearTimeout(toastT); toastT=setTimeout(()=>{ if(G&&!UI.pick) h.textContent=hintText(); },2200);} }
+function toast(t){ se("miss"); const h=document.getElementById("hint"); if(h){ h.textContent="⚠ "+t; clearTimeout(toastT); toastT=setTimeout(()=>{ if(G&&!UI.pick) h.innerHTML=hintText(); },2200);} }
 
 // ================= チュートリアル =================
 // さいしょのはる（番3回）だけを、決まった手札で遊ぶ。案内役はさくらうさぎ。
@@ -964,6 +985,9 @@ PACKS.forEach(p=>{ p.list = POOL.filter(c=>c.set===p.set); });   // その弾の
 // チュートリアルをおわると6つ（1回だけ）／遊びきる2／クリア+1／三つ星でクリア+1／むずかしめでクリア+2
 const GIFT = 6, REWARD = {play:2, clear:1, star3:1, hard:2};
 const pname = p => L(p.name, p.en);
+// ダブったカードは、どんぐりになる（12/23 決定、sim_reshuffle.py: ふつうで全部集まるまで 約78回→28回）。10ばいで、持っていないカードと交換
+const NUT = {"1":1, "2":2, "3":3, "y":5}, nutOf = c => NUT[tier(c)], costOf = c => nutOf(c)*10;
+const ACORN = `<img class="ac" src="img/acorn.png" alt="">`;
 const curPack = () => PACKS[UI.pack||0];
 const packTabs = () => `<div class="ptabs">${PACKS.map((p,i)=>`<button class="${i===(UI.pack||0)?"on":""}" data-p="${i}">${pname(p)}</button>`).join("")}</div>`;
 const bindTabs = fn => document.querySelectorAll(".ptabs button").forEach(el=>el.onclick=()=>{ UI.pack = +el.dataset.p; fn(); });
@@ -994,6 +1018,7 @@ function loadZ(){
   // tickets: まだひらいていないパックの数／gift: はじめのプレゼントをもらったか（チュートリアルをおわるともらえる）
   if(z.gift===undefined) z.gift = z.tickets>=0;
   if(!(z.tickets>=0)) z.tickets = 0;
+  if(!(z.nuts>=0)) z.nuts = CARDS.reduce((a,c)=>a + Math.max(0,(z.got[c.name]||0)-1)*nutOf(c), 0);   // まえからダブっていたぶんも、どんぐりに
   return z;
 }
 function saveZ(z){ ZMEM = z; try{ localStorage.setItem(ZKEY, JSON.stringify(z)); }catch(e){} }
@@ -1026,13 +1051,14 @@ function openPack(){
   const isNew = pulls.map(()=>false);
   pulls.forEach((c,i)=>{ if(!z.got[c.name] && !pulls.slice(0,i).some(d=>d.name===c.name)) isNew[i]=true; });
   pulls.forEach(c=>{ z.got[c.name] = (z.got[c.name]||0)+1; });
+  const nuts = pulls.reduce((a,c,i)=>a+(isNew[i]?0:nutOf(c)),0); z.nuts += nuts;
   z[curPack().key] = opened(z,curPack())+1; z.tickets--; saveZ(z);
   document.getElementById("prow").remove();
   document.getElementById("pinfo").innerHTML = `${packInfo(z,curPack())}`;
   const st = document.getElementById("packstage");
   st.innerHTML = `<div id="pulls">${pulls.map((c,i)=>{
       const t = tier(c), fx = t==="y" ? "gold" : t==="3" ? "kira" : "";
-      return `<div class="flip ${fx} ${fx&&i===4?"hint":""}" data-i="${i}"><div class="newtag">NEW!</div><div class="inner">
+      return `<div class="flip ${fx} ${fx&&i===4?"hint":""}" data-i="${i}"><div class="newtag ${isNew[i]?"":"dup"}">${isNew[i]?"NEW!":`${ACORN}+${nutOf(c)}`}</div><div class="inner">
         <div class="face back"><img src="${cimg("ura")}" alt="${L("うら","Card back")}"></div>
         <div class="face front">${cardHTML({...c,id:""})}</div></div><div class="sparks"></div></div>`;}).join("")}</div>
      <div class="small" id="ptip" style="margin-top:10px">${L("1まいずつタップしてめくろう","Tap each card to flip it")}</div>
@@ -1040,7 +1066,6 @@ function openPack(){
   const els = [...st.querySelectorAll(".flip")];
   els.forEach((el,i)=>{
     setTimeout(()=>el.classList.add("in"), 80 + i*110);
-    if(isNew[i]) el.querySelector(".newtag").style.visibility = "visible"; else el.querySelector(".newtag").remove();
     el.onclick = ()=>{
       if(el.classList.contains("up")) { showCard(pulls[i]); return; }
       flip(el);
@@ -1056,6 +1081,7 @@ function openPack(){
   function done(){
     const nNew = isNew.filter(Boolean).length;
     document.getElementById("ptip").textContent = nNew ? L(`はじめてのカードが ${nNew}まい！ ずかんに入ったよ`,`${pl(nNew,"new card")}! Added to your collection`) : L("ずかんに記録したよ（タップで大きく見られるよ）","Added to your collection (tap to see larger)");
+    if(nuts) document.getElementById("ptip").innerHTML += `<br>${L(`ダブったカードが、どんぐりになったよ ${ACORN}<b>+${nuts}</b>（ぜんぶで ${z.nuts}）`,`Duplicates turned into acorns ${ACORN}<b>+${nuts}</b> (total ${z.nuts})`)}`;
     if(!could && usable(z.got)>=DECK_SIZE) document.getElementById("ptip").innerHTML += "<br><b>🎉 "+L("じぶんのデッキが組めるようになったよ！","You can build your own deck now!")+"</b>";
     document.getElementById("pafter").innerHTML = `<button id="pback2">${L("もどる","Back")}</button><button id="pzk2">${L("ずかん","Collection")}</button><button class="main" id="pmore">${z.tickets?L(`もう1パック（のこり${z.tickets}）`,`Open another (${z.tickets} left)`):L("あそんでパックをもらう","Play to earn packs")}</button>`;
     document.getElementById("pback2").onclick = renderTitle;
@@ -1074,6 +1100,24 @@ function burst(el, ch){
     sp.appendChild(i);
   }
 }
+// どんぐりで交換: まだ持っていないカードは、ぼんやり見せる（会ってからのお楽しみ）
+function askTrade(c){
+  const z = loadZ(), cost = costOf(c), ok = z.nuts>=cost;
+  showModal(`<div class="big blur">${cardHTML({...c,id:""})}</div><div style="font-size:17px"><b>${cn(c)}</b></div>
+    <div class="small">${W(c.season)}${L("・"," ")}${W(c.kind)}</div>
+    <p>${L(`どんぐり ${ACORN}<b>${cost}こ</b> で交換する？`,`Trade ${ACORN}<b>${cost} acorns</b> for this card?`)}<br><span class="small">${ok?L(`いま ${z.nuts}こ → のこり ${z.nuts-cost}こ`,`You have ${z.nuts}. ${z.nuts-cost} left after trading`)
+      :L(`いま ${z.nuts}こ（あと ${cost-z.nuts}こ）`,`You have ${z.nuts} (${cost-z.nuts} more needed)`)}</span></p>
+    <div class="row" style="justify-content:center"><button id="mno">${L("やめる","Cancel")}</button><button class="main" id="myes" ${ok?"":"disabled"}>${L("交換する","Trade")}</button></div>`);
+  document.getElementById("mno").onclick = closeModal;
+  document.getElementById("myes").onclick = ()=>{
+    const z = loadZ(), could = usable(z.got)>=DECK_SIZE; if(z.nuts<cost || z.got[c.name]) return;
+    z.nuts -= cost; z.got[c.name] = 1; saveZ(z);
+    const y = window.scrollY; renderZukan(); window.scrollTo(0,y);
+    const t = tier(c); se(t==="y" ? "gold" : t==="3" ? "kira" : "wish");
+    showModal(`<div class="big unblur">${cardHTML({...c,id:""})}</div><p><b>${L(`${c.name} が なかまになったよ！`.replace("なかまになった", isMate(c)?"なかまになった":"手に入った"),`You got ${c.en}!`)}</b>${!could&&usable(z.got)>=DECK_SIZE?`<br>🎉 ${L("じぶんのデッキが組めるようになったよ！","You can build your own deck now!")}`:""}</p><button class="main" id="mclose">${L("やったー！","Yay!")}</button>`);
+    document.getElementById("mclose").onclick = closeModal;
+  };
+}
 function renderZukan(){
   G = null; UI.screen = "zukan"; bgm("title");
   document.getElementById("bar").style.display="none";
@@ -1082,14 +1126,16 @@ function renderZukan(){
   app.innerHTML = `<h1>📖 ${L("ずかん","Collection")}</h1>${packTabs()}
    <div class="panel"><b>${pname(pk)}</b>　<span class="small">${n} / ${pk.list.length}</span>
      <div class="meter"><div style="width:${Math.round(n/pk.list.length*100)}%"></div></div>
-     <div class="small">${L("ひらいたパック","Packs opened")} ${opened(z,pk)}　${L("まだひらいていないパック","Unopened packs")} ${z.tickets}　${n===pk.list.length?L("🎉 コンプリート！","🎉 Complete!"):""}</div></div>
+     <div class="small">${L("ひらいたパック","Packs opened")} ${opened(z,pk)}　${L("まだひらいていないパック","Unopened packs")} ${z.tickets}　${n===pk.list.length?L("🎉 コンプリート！","🎉 Complete!"):""}</div>
+     <div class="nutbox">${ACORN}<b>${z.nuts}</b><span class="small">${L("ダブったカードは、どんぐりになるよ。「？」をタップすると、カードと交換できるよ","Duplicates turn into acorns. Tap a \"?\" to trade acorns for that card")}</span></div></div>
    <div class="zk">${pk.list.map(c=>{
       const k = z.got[c.name];
-      if(!k) return `<div class="cell"><div class="unk"><b>？</b>${tier(c)==="y"?W("ようせい"):tier(c)==="3"?L("キラ","Sparkly"):(KIND_EMOJI[c.kind] ? KIND_EMOJI[c.kind]+W(c.kind) : MARK[c.season]+W(c.season))}</div></div>`;
+      if(!k) return `<div class="cell" data-trade="${c.name}"><div class="unk ${z.nuts>=costOf(c)?"can":""}"><b>？</b>${tier(c)==="y"?W("ようせい"):tier(c)==="3"?L("キラ","Sparkly"):(KIND_EMOJI[c.kind] ? KIND_EMOJI[c.kind]+W(c.kind) : MARK[c.season]+W(c.season))}<span class="cost">${ACORN}${costOf(c)}</span></div></div>`;
       return `<div class="cell" data-name="${c.name}">${cardHTML({...c,id:""})}<div class="cnt">×${k}</div></div>`;}).join("")}</div>
    <p class="small">${L("記録はこのブラウザの中に保存されるよ（スマホとPCは別々）。","Your progress is saved in this browser (phone and PC are separate).")}</p>
    <div class="row" style="justify-content:center;margin-top:8px"><button id="zback">${L("もどる","Back")}</button><button class="main" id="zpack">${L("パックをひらく","Open packs")}</button></div>`;
   app.querySelectorAll(".zk .cell[data-name]").forEach(el=>el.onclick=()=>showCard(BY[el.dataset.name]));
+  app.querySelectorAll(".zk .cell[data-trade]").forEach(el=>el.onclick=()=>{ se("tap"); askTrade(BY[el.dataset.trade]); });
   bindTabs(renderZukan);
   document.getElementById("zback").onclick = renderTitle;
   document.getElementById("zpack").onclick = renderPack;
