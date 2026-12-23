@@ -53,3 +53,7 @@ h = open(IDX, encoding="utf-8", newline="").read()
 h2 = re.sub(r"data\.js\?v=\w+", "data.js?v=" + hashlib.md5(out.encode()).hexdigest()[:8], h)
 if h2 != h:
     open(IDX, "w", encoding="utf-8", newline="").write(h2)
+
+# X で見せるときのカードごとのページ（変わったカードだけ絵を作る）
+import subprocess
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_share.py")], check=True)
