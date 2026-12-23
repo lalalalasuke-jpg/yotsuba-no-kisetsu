@@ -84,6 +84,8 @@ body.en #track div{font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 #modal .box{background:var(--paper);border-radius:16px;padding:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto;text-align:center}
 #modal .big{width:min(300px,70vw);margin:0 auto 10px}
 #modal .list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.picked{min-height:5.2em;background:#fff3d6;border-radius:12px;padding:8px 10px;margin:8px 0;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
+.picked>br{display:none}
 .stars{font-size:30px;letter-spacing:4px}
 table.sum{margin:8px auto;border-collapse:collapse;font-size:14px}
 table.sum td{padding:3px 8px;border-bottom:1px dotted #0002;text-align:left}
@@ -378,7 +380,7 @@ function log(t){ G.log.unshift(t); }
 // 山札がなくなったら、捨て札をまぜて山札にもどす（12/23 ららすけ案。手札5＋15回引く＝20まいで、引くカードを使うと足りなくなっていた）
 function refill(){
   if(G.deck.length || !G.discard.length) return;
-  G.deck = shuffle(G.discard); G.discard = []; G.deck.forEach(c=>{ c.mark = 0; });
+  G.deck = shuffle(G.discard); G.discard = []; G.deck.forEach(c=>{ c.mark = 0; c.used = true; });   // used: 一度つかった札（しおり・おぼんで、山札にもどったあとも選べる）
   G.refilled = true; log(L("山札がなくなったので、捨て札をまぜて山札にもどした","The deck ran out, so the discard pile was shuffled back in"));
 }
 function draw(n=1){ let k=0; for(let i=0;i<n;i++){ refill(); if(G.deck.length){ G.hand.push(G.deck.pop()); k++; } } return k; }
@@ -456,17 +458,19 @@ function useTool(c){
   } else if(t==="search_nakama" || t==="search_kind" || t==="search_name"){
     const ok = t==="search_nakama" ? x=>x.kind==="なかま"&&x.season===e[1] : t==="search_kind" ? x=>x.kind===e[1] : x=>x.name===e[1];
     refill();
-    const i = G.deck.findIndex(ok);
-    if(i<0){ done(L("見つからなかった…","found nothing...")); return; }
-    const [x] = G.deck.splice(i,1); G.hand.push(x); shuffle(G.deck); done(L(`${x.name} を手札に`,`${x.en} joined your hand`));
+    // 見つかった中から、好きな1枚をえらぶ（12/23 ららすけ案）。1枚だけならそのまま
+    const xs = byPool(G.deck.filter(ok));
+    if(!xs.length){ render(); return toast(L("さがすカードが、いま山札にないよ","There are no cards like that in the deck right now")); }
+    const take = ([x])=>{ G.deck = shuffle(G.deck.filter(y=>y!==x)); x.mark = 0; G.hand.push(x); done(L(`${x.name} を手札に`,`${x.en} joined your hand`)); };
+    if(xs.length===1) take(xs); else pickFrom(xs, 1, L("山札から、手札に入れるカードをえらんでね","Choose a card from your deck to put in your hand"), take, false, true);
   } else if(t==="draw_sun"){
     const n = cur==="なつ"?2:1; draw(n); done(L(`${n}枚引いた`,`drew ${pl(n,"card")}`));
   } else if(t==="draw"){
     draw(e[1]); done(L(`${e[1]}枚引いた`,`drew ${pl(e[1],"card")}`));
   } else if(t==="recall"){
-    const xs = G.discard.slice();
-    if(!xs.length) return toast(L("捨て札がまだないよ","The discard pile is still empty"));
-    pickFrom(xs, 1, L("手札にもどすカードをえらんでね","Choose a card to return to your hand"), ([x])=>{ G.discard = G.discard.filter(y=>y!==x); x.mark=0; G.hand.push(x); done(L(`${x.name} を手札に`,`${x.en} joined your hand`)); }, false, true);
+    const xs = byPool([...G.discard, ...G.deck.filter(x=>x.used)]);   // 山札にもどった札からも選べる
+    if(!xs.length) return toast(L("つかったカードが、まだないよ","No cards have been used yet"));
+    pickFrom(xs, 1, L("手札にもどすカードをえらんでね","Choose a card to return to your hand")+(G.deck.some(x=>x.used)?`<br><span class="small">${L("山札にもどった捨て札からも選べるよ","You can also choose cards that were shuffled back into the deck")}</span>`:""), ([x])=>{ G.discard = G.discard.filter(y=>y!==x); G.deck = G.deck.filter(y=>y!==x); x.mark=0; G.hand.push(x); done(L(`${x.name} を手札に`,`${x.en} joined your hand`)); }, false, true);
   } else if(t==="extra_play"){
     G.extraMate++; done(L("このあと、なかまをもう1人出せる","you can play 1 more friend this turn"));
   } else if(t==="wish_swap"){
@@ -481,7 +485,7 @@ function useTool(c){
 function endTurn(){
   if(G.hand.length > HAND_MAX){
     const n = G.hand.length - HAND_MAX;
-    pickFrom(G.hand, n, L(`手札は7枚まで。捨てるカードを${n}枚えらんでね`,`Your hand limit is 7 cards. Choose ${pl(n,"card")} to discard`), xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(L(`${list_(xs)} を捨てた`,`Discarded ${list_(xs)}`)); endTurn(); }, true, true);
+    pickFrom(G.hand, n, L(`手札は7枚まで。捨てるカードを${n}枚えらんでね<br><span class="small">やめると、番にもどって、まだカードを出せるよ</span>`,`Your hand limit is 7 cards. Choose ${pl(n,"card")} to discard<br><span class="small">Cancel to go back to your turn</span>`), xs=>{ G.hand = G.hand.filter(x=>!xs.includes(x)); G.discard.push(...xs); log(L(`${list_(xs)} を捨てた`,`Discarded ${list_(xs)}`)); endTurn(); }, false, "window");
     return;
   }
   if(G.turn < TURNS){ startTurn(); return; }
@@ -636,15 +640,17 @@ function hintText(){
   const m = canPlayMate()?"なかまを出せる":"なかまは出した", t = canUseTool()?"どうぐ・できごとを使える":"どうぐは使った";
   return rf+`${G.turn}回目の番：${m}／${t}。カードをタップしてね`;
 }
+const byPool = cs => cs.slice().sort((a,b)=>POOL_IDX[a.name]-POOL_IDX[b.name]);   // ずかんのならびに（山札の順番は見せない）
 // 何枚かえらぶ（庭・手札）。listMode=true ならまどべでえらぶ
 function pickFrom(from, n, msg, cb, mustChoose, listMode){
-  if(listMode && !from.every(c=>G.hand.includes(c)||G.garden.includes(c))){
+  if(listMode==="window" || listMode && !from.every(c=>G.hand.includes(c)||G.garden.includes(c))){
     let sel=[];
     const draw_ = ()=>{
-      showModal(`<p>${msg}</p><div class="list">${from.map(c=>cardHTML(c,{cls:sel.includes(c)?"sel":""})).join("")}</div>
+      showModal(`<p>${msg}</p><div class="list">${from.map(c=>cardHTML(c,{badge:true,cls:sel.includes(c)?"sel":""})).join("")}</div>
+        <div class="picked">${sel.length ? sel.map(c=>`<b>${cn(c)}</b><br><span class="small">${(ct(c)||"").replace(/\n/g,"<br>")}</span>`).join("<br>") : `<span class="small">${L("カードをタップしてね","Tap a card")}</span>`}</div>
         <div class="row" style="justify-content:center">${mustChoose?"":`<button id="lc">${L("やめる","Cancel")}</button>`}<button class="main" id="lo" ${sel.length===n?"":"disabled"}>${L("けってい","OK")}</button></div>`);
       document.querySelectorAll("#mbox .list .card").forEach(el=>el.onclick=()=>{ const c=from.find(x=>String(x.id)===el.dataset.id);
-        if(sel.includes(c)) sel=sel.filter(x=>x!==c); else { if(sel.length>=n) sel.shift(); sel.push(c);} draw_(); });
+        if(sel.includes(c)) sel=sel.filter(x=>x!==c); else { if(sel.length>=n) sel.shift(); sel.push(c);} const y=document.getElementById("mbox").scrollTop; draw_(); document.getElementById("mbox").scrollTop=y; });
       document.getElementById("lo").onclick=()=>{ closeModal(); cb(sel); };
       if(!mustChoose) document.getElementById("lc").onclick=()=>{ closeModal(); render(); };
     };
