@@ -92,6 +92,7 @@ X: @lalakurosoft
 - HTML5 で投稿、zip をアップロード（はじめに開くファイルは index.html）
 - 提供環境は「ゲームページ埋め込み＆大画面表示」
 - 画面サイズは「固定サイズ」、スクロールは「スクロールを許可」（図鑑・デッキ作りが縦に長い）
+- ジャンルにカードは無い → 「シミュレーション(SLG)」をすすめた（または その他）
 - 背景色 #f6efe2（ゲームの背景と同じ）、背景画像はなし
 
 ## itch.io の設定メモ
@@ -109,7 +110,7 @@ X: @lalakurosoft
 - ページの色（くろすけ案）: 背景 #E9F0DC ／ 2つめ #FFFAF0 ／ 文字 #5A4636 ／ リンク・ボタン #4F8A4E
 
 ## 公開先
-- itch.io: （投稿したら書く）
+- itch.io: https://lalasuke.itch.io/clover-seasons （12/23 に Draft で作成、12/24 に公開予定）
 - PLiCy: https://plicy.net/GamePlay/245102 （12/23 アップロード、12/24 に公開予定）
 
 ## X の告知文（画像つき: note-header・2_garden・6_open・7_collection、英語は _en）
@@ -134,7 +135,7 @@ New game: Clover Seasons 🍀
 
 Invite friends of the four seasons to your garden and collect 4 clover leaves. A cozy solo card game with 123 cards to collect. Play in your browser (EN/JP).
 
-▶ （URL）
+▶ https://lalasuke.itch.io/clover-seasons
 
 #indiegame #itchio #cardgame
 ```
