@@ -110,8 +110,8 @@ X: @lalakurosoft
 - ページの色（くろすけ案）: 背景 #E9F0DC ／ 2つめ #FFFAF0 ／ 文字 #5A4636 ／ リンク・ボタン #4F8A4E
 
 ## 公開先
-- itch.io: https://lalasuke.itch.io/clover-seasons （12/23 に Draft で作成、12/24 に公開予定）
-- PLiCy: https://plicy.net/GamePlay/245102 （12/23 アップロード、12/24 に公開予定）
+- itch.io: https://lalasuke.itch.io/clover-seasons （12/23 に Draft で作成、2026-12-24 22時ごろ公開）
+- PLiCy: https://plicy.net/GamePlay/245102 （12/23 アップロード、2026-12-24 22時ごろ公開）
 
 ## X の告知文（画像つき: note-header・2_garden・6_open・7_collection、英語は _en）
 
